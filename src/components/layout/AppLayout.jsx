@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Menu, X } from 'lucide-react'
-import { COMPANY_NAME, LOGO_ISOTYPE } from '../../config/branding'
 import Header from './Header'
 import MobileBottomNav from './MobileBottomNav'
 import Sidebar from './Sidebar'
@@ -10,6 +9,7 @@ function AppLayout({
   budgetSnapshot,
   children,
   companySettings,
+  membership,
   onGeneratePdf,
   onGenerateProfessionalPdf,
   onNavigate,
@@ -33,6 +33,7 @@ function AppLayout({
           isOpen={isSidebarOpen}
           logoSrc={companySettings?.logo}
           onNavigate={handleNavigate}
+          membership={membership}
         />
 
         {isSidebarOpen && (
@@ -55,14 +56,6 @@ function AppLayout({
               >
                 {isSidebarOpen ? <X size={20} /> : <Menu size={20} />}
               </button>
-              <img
-                src={LOGO_ISOTYPE}
-                alt={`${COMPANY_NAME} isotipo`}
-                className="h-10 w-10 rounded-md bg-white object-contain p-1"
-              />
-              <span className="text-sm font-semibold tracking-[0.14em] text-[#111827]">
-                {COMPANY_NAME}
-              </span>
             </div>
           </div>
 

@@ -1,28 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ChevronRight, Download, FileText, HardHat, Plus, Search, Upload, X } from 'lucide-react'
 import { createWorkService, WORK_DOCUMENT_CATEGORIES, WORK_STATUS_LABELS } from '../services/supabase/workService'
+import WorkForm from '../components/works/GuidedWorkForm'
 
 const EMPTY = { tender_id: '', budget_id: '', internal_identifier: '', work_code: '', name: '', execution_location: '', locality: '', province: '', planned_start_date: '', planned_end_date: '', observations: '' }
 const NEXT = { draft: 'planning', planning: 'active', active: 'completed', suspended: 'active', completed: 'archived' }
-
-function WorkForm({ value, tenders, budgets, busy, onChange, onCancel, onSubmit }) {
-  return <form onSubmit={onSubmit} className="space-y-4" aria-label="Formulario de obra">
-    <div className="grid gap-4 sm:grid-cols-2">
-      <label className="text-sm font-semibold sm:col-span-2">Licitación adjudicada<select required value={value.tender_id} onChange={e => onChange('tender_id', e.target.value)} disabled={Boolean(value.id)} className="mt-1 min-h-11 w-full rounded-xl border p-3"><option value="">Selecciona una licitación</option>{tenders.map(t => <option key={t.id} value={t.id}>{t.internal_identifier} — {t.title}</option>)}</select></label>
-      <label className="text-sm font-semibold">Identificador interno<input required value={value.internal_identifier} onChange={e => onChange('internal_identifier', e.target.value)} className="mt-1 min-h-11 w-full rounded-xl border p-3" /></label>
-      <label className="text-sm font-semibold">Código de obra<input value={value.work_code} onChange={e => onChange('work_code', e.target.value)} className="mt-1 min-h-11 w-full rounded-xl border p-3" /></label>
-      <label className="text-sm font-semibold sm:col-span-2">Nombre de obra<input required value={value.name} onChange={e => onChange('name', e.target.value)} className="mt-1 min-h-11 w-full rounded-xl border p-3" /></label>
-      <label className="text-sm font-semibold">Lugar de ejecución<input value={value.execution_location} onChange={e => onChange('execution_location', e.target.value)} className="mt-1 min-h-11 w-full rounded-xl border p-3" /></label>
-      <label className="text-sm font-semibold">Localidad<input value={value.locality} onChange={e => onChange('locality', e.target.value)} className="mt-1 min-h-11 w-full rounded-xl border p-3" /></label>
-      <label className="text-sm font-semibold">Provincia<input value={value.province} onChange={e => onChange('province', e.target.value)} className="mt-1 min-h-11 w-full rounded-xl border p-3" /></label>
-      <label className="text-sm font-semibold">Presupuesto vinculado<select value={value.budget_id} onChange={e => onChange('budget_id', e.target.value)} className="mt-1 min-h-11 w-full rounded-xl border p-3"><option value="">Sin asociar</option>{budgets.map(b => <option key={b.id} value={b.id}>{b.budget_number} — {b.project_name || 'Sin título'}</option>)}</select></label>
-      <label className="text-sm font-semibold">Inicio previsto<input type="date" value={value.planned_start_date || ''} onChange={e => onChange('planned_start_date', e.target.value)} className="mt-1 min-h-11 w-full rounded-xl border p-3" /></label>
-      <label className="text-sm font-semibold">Fin previsto<input type="date" value={value.planned_end_date || ''} onChange={e => onChange('planned_end_date', e.target.value)} className="mt-1 min-h-11 w-full rounded-xl border p-3" /></label>
-      <label className="text-sm font-semibold sm:col-span-2">Observaciones<textarea value={value.observations || ''} onChange={e => onChange('observations', e.target.value)} className="mt-1 min-h-24 w-full rounded-xl border p-3" /></label>
-    </div>
-    <div className="flex flex-wrap gap-2"><button disabled={busy} className="min-h-11 rounded-xl bg-[var(--brand-navy)] px-5 font-bold text-white">{busy ? 'Guardando…' : 'Guardar obra'}</button><button type="button" onClick={onCancel} className="min-h-11 rounded-xl border px-5 font-bold">Cancelar</button></div>
-  </form>
-}
 
 export default function Works({ membership }) {
   const organizationId = membership?.organization_id

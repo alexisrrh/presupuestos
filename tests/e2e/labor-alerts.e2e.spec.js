@@ -7,13 +7,13 @@ async function signIn(page) {
   await page.getByLabel('Correo').fill(admin.email)
   await page.getByLabel('Contraseña').fill(admin.password)
   await page.getByRole('button', { name: 'Iniciar sesion' }).click()
-  await expect(page.locator('h1, h2').filter({ hasText: /Fichaje|Presupuestos/ }).first()).toBeVisible()
+  await expect(page.locator('h1, h2').filter({ hasText: /Buenos días|Centro de operaciones|Fichaje|Presupuestos|Trabajadores|Jornadas|Control mensual|Licitaciones|Obras|Documentos/i }).first()).toBeVisible()
 }
 
 test.describe('CAL-2B bandeja de alertas de personal', () => {
   test('admin consulta y revisa una alerta con historial', async ({ page }) => {
     await signIn(page)
-    await page.getByRole('button', { name: 'Alertas de personal' }).click()
+    await page.getByRole('button', { name: 'Alertas de personal', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'Alertas de personal' })).toBeVisible()
     await expect(page.getByRole('status')).toBeHidden()
     await expect(page.getByText('E2E-EMP')).toBeVisible({ timeout: 15000 })

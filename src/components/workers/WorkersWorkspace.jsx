@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { blankWorkerForm, toWorkerForm, validateArchiveReason } from '../../services/workers/workerDomain.js'
 import WorkerDialog from './WorkerDialog'
-import WorkerForm from './WorkerForm'
+import WorkerForm from './GuidedWorkerForm'
 import WorkerHistory from './WorkerHistory'
 import WorkersList from './WorkersList'
 import './workers.css'
@@ -137,7 +137,7 @@ function WorkspaceState({ repository, mode }) {
     else if (target.kind === 'reset') { setEditor(null); setActionError(''); setResetWorker(target.worker) }
     else setEditor(null)
   }
-  async function save(event) {
+  async function save(event, meta = {}) {
     event.preventDefault()
     if (!editor || writeLock.current) return
     writeLock.current = true; setBusy(true); setFormError(''); setFieldErrors({})
@@ -148,8 +148,13 @@ function WorkspaceState({ repository, mode }) {
       if (!alive.current) return
       setWorkers((current) => current.some((worker) => worker.id === next.id)
         ? current.map((worker) => worker.id === next.id ? next : worker) : [...current, next])
-      openEditor(next)
       setNotice(mode === 'persistent' ? 'Ficha guardada correctamente.' : 'Ficha guardada en memoria. Se reiniciará al recargar la demostración.')
+      if (meta.activateAccess && mode === 'persistent') {
+        setEditor(null)
+        setAccessWorker(next)
+      } else {
+        openEditor(next)
+      }
     } catch (error) {
       if (alive.current) { setFormError(error.message || 'No se pudo guardar.'); setFieldErrors(error.fieldErrors || {}) }
     } finally {

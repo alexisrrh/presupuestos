@@ -15,12 +15,12 @@ async function signIn(page, user) {
     await page.waitForTimeout(1_000)
     await page.getByRole('button', { name: 'Iniciar sesion' }).click()
   }
-  await expect(page.locator('h1, h2').filter({ hasText: /Fichaje|Presupuestos/ }).first()).toBeVisible()
+  await expect(page.locator('h1, h2').filter({ hasText: /Buenos días|Centro de operaciones|Fichaje|Presupuestos|Trabajadores|Jornadas|Control mensual|Licitaciones|Obras|Documentos/i }).first()).toBeVisible()
 }
 
 test('2G: panel administrativo resume trabajadores y calendario sin clasificar días vacíos', async ({ page }) => {
   await signIn(page, users.admin)
-  await page.getByRole('button', { name: 'Jornadas' }).click()
+  await page.getByRole('navigation', { name: 'Navegacion principal' }).getByRole('button', { name: 'Jornadas', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Jornadas', exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Control por trabajador y calendario' })).toBeVisible()
   await expect(page.getByLabel('Buscar trabajador')).toBeVisible()

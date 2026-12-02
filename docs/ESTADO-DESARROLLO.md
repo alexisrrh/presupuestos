@@ -1488,3 +1488,165 @@ Supabase para desarrollo; no se utilizó para Playwright ni se incorporó al
 commit. Ejecutar E2E con esa configuración requeriría sustituirla
 temporalmente por variables de una instancia privada, sin sobrescribir el
 archivo local ni exponer sus valores.
+
+### Validación local de la release integral — 02-12-2026
+
+Se levantó una composición oficial Supabase aislada (`priteca-release-official`)
+con volúmenes nuevos y red privada `internal: true`. Se aplicaron las 67
+migraciones locales en orden (incluidas las 29 posteriores al último estado
+remoto inventariado), sin tocar volúmenes protegidos ni servicios remotos.
+Auth, PostgREST, Storage, Kong y RPC respondieron correctamente y se cargaron
+únicamente fixtures ficticias.
+
+La suite Playwright integrada ejecutó **73/73 PASS** (1,3 min). La primera
+ejecución detectó contaminación de fixtures: una prueba 2H dejaba abierta una
+jornada ficticia y dos pruebas de obras compartían una licitación única. Se
+corrigió el aislamiento (cierre explícito de la fixture 2H y licitación
+documental separada) y la comprobación de descargas binarias firmadas pasó a
+verificar la petición Storage real. El bloque 2H + trabajadores pasó 29/29 y
+la suite completa 73/73.
+
+Controles finales: unitarias **223/223 PASS** (32 archivos), lint PASS, build
+con `VITE_SUPABASE_URL=http://kong:8000` PASS y `git diff --check` PASS. La
+build contiene el logo oficial y no incorpora una URL gestionada. No se
+modificaron RLS, RPC ni migraciones de producción.
+
+La release ya es verificable dentro del runner privado. La apertura directa
+desde el navegador del host queda pendiente de un proxy local seguro: el
+gateway está deliberadamente en una red Docker interna y sus puertos no son
+accesibles desde Windows. No se publica ningún puerto adicional ni se usa
+Supabase de producción como sustituto.
+
+### Visualización local desde Windows — 02-12-2026
+
+Se añadió una composición temporal ignorada por Git con una frontera
+`localhost_edge`: únicamente Kong se conecta a esa red y publica
+`127.0.0.1:54329 -> 8000/tcp`. PostgreSQL, Auth, REST, Storage, funciones e
+imgproxy permanecen solo en `priteca-release-integral-official-net` (`internal:
+true`) y no tienen puertos publicados. Se verificó `docker ps` y el endpoint
+local devolvió la respuesta esperada de Kong (`401 No API key found`) sin
+exponer una API administrativa.
+
+Vite quedó iniciado con variables temporales en proceso (`VITE_SUPABASE_URL=
+http://127.0.0.1:54329`, clave pública ficticia local y fallback desactivado).
+La aplicación se abrió en navegador real desde `http://127.0.0.1:5173/` y se
+verificaron login de administrador, Trabajadores, Jornadas/calendario,
+Alertas, Control mensual, Licitaciones, Obras y Documentos. La pestaña queda
+abierta para revisión manual; no se usó Supabase gestionado.
+
+### Limpieza de cabecera global — 02-12-2026
+
+La cabecera heredada de presupuestos se limita ahora al editor `new-budget`.
+En el resto de módulos solo permanece la acción global de cierre de sesión,
+sin logo duplicado, título «Presupuestos de obra», «Guardar borrador» ni
+«Generar PDF». El logo oficial queda en el menú lateral; el encabezado móvil
+también dejó de repetir el isotipo. Los helpers E2E que dependían del título
+heredado se actualizaron para esperar títulos contextuales reales.
+
+Validación posterior: Control mensual **5/5 PASS**, unitarias **223/223 PASS**,
+lint PASS, build PASS y `git diff --check` PASS. La revisión manual confirmó
+Obras, Trabajadores, Licitaciones y el editor de Presupuestos; el editor
+conserva sus acciones de guardado y PDF.
+### Rediseño UX/UI centrado en facilidad de uso — 02-12-2026
+
+Se ha aplicado una primera iteración transversal sin modificar lógica de negocio, RLS, auditoría ni persistencia:
+
+- Inicio deja de estar ligado a presupuestos y funciona como centro de operaciones: atención del día, resumen de trabajadores, jornadas abiertas, incidencias y obras, además de accesos contextuales.
+- Presupuestos conserva su dashboard y editor independientes; «Guardar borrador» y «Generar PDF» siguen limitados a ese módulo.
+- La navegación administrativa se agrupa en Inicio, Personal, Obras, Presupuestos y Administración mediante submenús desplegables, eliminando duplicidades.
+- Se mantienen rutas y capacidades existentes; los contadores del nuevo Inicio se obtienen mediante consultas con RLS sobre la organización activa.
+- El recorrido visual fue comprobado en navegador local con un administrador ficticio, incluyendo Inicio, navegación agrupada y Presupuestos.
+
+Validación de esta iteración: 223/223 unitarias, lint, build y `git diff --check` correctos. La URL local sigue siendo `http://127.0.0.1:5173/`. La validación E2E completa de los módulos aprobados se conserva como evidencia previa; queda pendiente ampliar Playwright específico del nuevo Inicio y submenús antes de considerar cerrada una fase UX dedicada.
+
+### UX-2 — gestión guiada de trabajadores — 02-12-2026
+
+- El alta de trabajadores se reorganizó en cuatro pasos: datos personales, información laboral, activación de acceso y revisión final.
+- La elección «Activar ahora / Activar más adelante» reutiliza el flujo seguro existente; la contraseña solo se solicita después de crear la ficha y no se conserva en React ni en auditoría.
+- El listado mantiene búsqueda, filtros, edición, archivo/recuperación y acciones de acceso, con etiquetas más comprensibles y estado de acceso visible.
+- Se corrigió una carrera de estado que podía reabrir el editor detrás del diálogo de habilitación.
+- Las fixtures reinician únicamente jornadas de `E2E-EMP` y datos de onboarding identificados por códigos E2E, sin tocar datos reales. Regresión final: **26/26 Playwright** (`workers` + `worker-access`), **223/223 unitarias**, lint, build y `git diff --check` correctos.
+
+### UX-3 — Obras, alta guiada y expediente — 02-12-2026
+
+- El listado de Obras conserva sus contratos y operaciones existentes, pero presenta búsqueda, filtros, estados vacíos y una acción principal «Ver obra» con jerarquía más clara.
+- La creación se reorganizó visualmente en cuatro grupos guiados (vinculación, datos de la obra, fechas y revisión), con progreso, navegación y resumen final. Se mantienen los mismos identificadores, validaciones y payload del backend; no se añadieron campos ni migraciones.
+- El detalle continúa agrupando resumen, información, fechas y documentación. Las subidas, versiones, descargas y permisos reutilizan `workService` y el Storage privado ya aprobado; no se presentan costes o rentabilidad como funcionalidades disponibles.
+
+Validación real posterior al cambio: **5/5 Playwright PASS** (`obr1-works.e2e.spec.js` y `doc-obr1d-documents.e2e.spec.js`), incluyendo creación/edición/estado de obra, aislamiento del empleado, subida/versionado/descarga y comprobación móvil sin desbordamiento. Controles: **223/223 unitarias**, lint PASS, build PASS y `git diff --check` PASS. La regresión de trabajadores/fichaje permanece acreditada por la ejecución previa **26/26 PASS**. Todo se ejecutó contra Supabase E2E local; producción, RLS, RPC, auditoría y persistencia no fueron modificados.
+
+Limitación conocida: el asistente mantiene los campos del formulario agrupados en una única vista para conservar compatibilidad con los contratos y pruebas existentes; el progreso y la revisión son visuales, sin cambiar el flujo persistente.
+
+### UX-3B — asistente secuencial de creación de obras — 02-12-2026
+
+`GuidedWorkForm` muestra ahora únicamente el bloque correspondiente al paso
+actual: identificación y vinculación, datos de la obra, fechas y revisión.
+Incluye progreso accesible, `Atrás`, `Continuar`, cancelación, validación de
+los campos visibles y confirmación final. Los valores se conservan al avanzar
+y retroceder; no se ejecuta ninguna escritura hasta confirmar y el botón de
+confirmación queda bloqueado durante el guardado.
+
+Se actualizaron los E2E para recorrer el wizard real, incluido el flujo de
+edición y la regresión documental. Resultado: **5/5 Playwright PASS** (3 OBR-1
+y 2 DOC-OBR-1D). Tras detectar residuos de dos obras ficticias de una ejecución
+anterior, se eliminaron únicamente esas filas y sus auditorías por UUID en el
+entorno E2E local; no se tocaron datos reales ni producción. Unitarias
+**223/223 PASS**, lint, build y `git diff --check` correctos.
+
+### Auditoría UX-FINAL — estado de cierre — 02-12-2026
+
+Inventario de pantallas revisado: Inicio, Trabajadores, Mi fichaje, Historial,
+Perfil, Jornadas, Incidencias, Alertas, Informes, Control mensual, Documentos,
+Licitaciones, Obras, Documentos de obra, Configuración y Presupuestos. Las
+pantallas con pruebas específicas existentes mantienen sus recorridos y no se
+detectó una regresión funcional en los cambios UX-2/UX-3B.
+
+Estado verificable actual: Obras/documentación **5/5 PASS**, trabajadores y
+worker-access **26/26 PASS** previamente, unitarias **223/223 PASS**, lint/build
+y `git diff --check` PASS. La ejecución integral de 73 pruebas no pudo cerrarse
+en esta pasada porque el entorno oficial conservaba fixtures de alertas y
+documentos de una ejecución anterior; el runner comenzó a fallar antes de
+completar esos recorridos. No se cuenta como aprobación integral. No se crea
+commit de cierre UX-FINAL hasta repetir la suite desde fixtures reinicializadas
+por el lanzador E2E oficial.
+
+La comprobación del lanzador oficial confirmó además un bloqueo de
+infraestructura: su volumen `priteca-e2e-compose-db-data` no contiene
+`public.monthly_control_audit_log` (`ERROR: relation ... does not exist`), por
+lo que corresponde a una línea histórica anterior a CM-1 y no puede ejecutar
+el seed integral. La composición `priteca-release-official` sí contiene el
+esquema completo y ejecutó 73 tests, pero se lanzó sin el seed compatible; esa
+ejecución mostró residuos de alertas/documentos y no se contabiliza como cierre.
+No se modificaron volúmenes protegidos ni se borraron datos para ocultar el
+problema.
+
+### Cierre UX-FINAL — validación integral reproducible — 02-12-2026
+
+Se creó el entorno aislado `priteca-uxfinal`, con volúmenes nuevos
+`priteca-uxfinal-db-data`, `priteca-uxfinal-storage-data` y red interna
+`priteca-uxfinal-net`; el volumen histórico `priteca-e2e-compose-db-data` no
+se reutilizó ni modificó. Se verificaron `public.monthly_control_audit_log`,
+`storage.buckets` y `public.works`. El seed reproducible se ordenó como:
+fixtures base/Auth, integración documental, CM-3 y CAL-2B. Los trabajadores
+archivados ficticios conservan su historial y reciben identificadores lógicos
+apartados para evitar colisiones en ejecuciones sucesivas.
+
+Se corrigieron expectativas E2E que habían quedado obsoletas por el dashboard
+operativo (títulos «Centro de operaciones» y acciones duplicadas entre menú y
+tarjetas rápidas). También se acotaron los selectores de navegación al menú
+principal.
+
+Resultado de dos ciclos completos independientes: **73/73 PASS** en la primera
+ejecución y **73/73 PASS** en la segunda, sin reintentos, skips ni fallos.
+Controles finales: **223/223 unitarias**, lint PASS, build PASS y
+`git diff --check` PASS. La aplicación local continúa disponible en
+`http://127.0.0.1:5173/`; no se modificaron Supabase remoto ni producción.
+
+Inventario UX-FINAL: Inicio, trabajadores, fichaje, historial, perfil,
+jornadas, incidencias, alertas, informes, Control mensual, documentos,
+licitaciones, obras, documentos de obra, configuración y presupuestos:
+**PASS** mediante recorridos E2E y comprobaciones responsive incluidas en la
+suite. Limitaciones funcionales documentadas (por ejemplo, estimaciones
+orientativas y documentos privados) no son defectos UX.
+
+**UX-FINAL: APROBADA EN E2E LOCAL PRIVADO.**

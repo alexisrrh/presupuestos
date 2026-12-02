@@ -25,6 +25,7 @@ import MonthlyControl from './pages/MonthlyControl'
 import LaborAlerts from './pages/LaborAlerts'
 import Tenders from './pages/Tenders'
 import Works from './pages/Works'
+import OperationsDashboard from './pages/OperationsDashboard'
 import SupabaseMissingConfig from './pages/SupabaseMissingConfig'
 import {
   clearMigratedLocalBusinessData,
@@ -131,7 +132,7 @@ function App() {
       return
     }
 
-    runOrConfirmNavigation(() => setActivePage(page === 'budgets' ? 'dashboard' : page))
+    runOrConfirmNavigation(() => setActivePage(page))
   }
 
   const handleCreateBudget = () => {
@@ -434,6 +435,7 @@ function App() {
         activePage={activePage}
         budgetSnapshot={budgetSnapshot}
         companySettings={companySettings}
+        membership={membership.membership}
         onGeneratePdf={() => handleGeneratePdf()}
         onGenerateProfessionalPdf={() => handleGenerateProfessionalPdf()}
         onNavigate={handleNavigate}
@@ -488,7 +490,7 @@ function App() {
           <Works membership={membership.membership} />
         ) : activePage === 'time-tracking' ? (
           <EmployeeArea user={user} onSignOut={handleSignOut} />
-        ) : (
+        ) : activePage === 'budgets' ? (
           <Dashboard
             budgets={budgets}
             loading={loading}
@@ -501,6 +503,8 @@ function App() {
             onUpdateBudgetStatus={handleUpdateBudgetStatus}
             pdfGeneratingId={pdfGeneratingId}
           />
+        ) : (
+          <OperationsDashboard membership={membership.membership} onNavigate={handleNavigate} />
         )}
       </AppLayout>
       <Toast message={toast?.message} type={toast?.type} />

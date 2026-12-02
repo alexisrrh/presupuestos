@@ -36,6 +36,20 @@ async function openWorkers(page, { mobile = false } = {}) {
   await expect(page.getByRole('heading', { name: 'Trabajadores' })).toBeVisible()
 }
 
+async function completeNewWorker(page, { code, firstName, lastName, document, email = '', phone = '', position = '' }) {
+  await page.locator('#worker-document').fill(document)
+  await page.locator('#worker-firstName').fill(firstName)
+  await page.locator('#worker-lastName').fill(lastName)
+  await page.getByRole('button', { name: 'Continuar' }).click()
+  await page.locator('#worker-employeeCode').fill(code)
+  if (email) await page.locator('#worker-email').fill(email)
+  if (phone) await page.locator('#worker-phone').fill(phone)
+  if (position) await page.locator('#worker-position').fill(position)
+  await page.getByRole('button', { name: 'Continuar' }).click()
+  await page.getByRole('button', { name: 'Continuar' }).click()
+  await page.getByRole('button', { name: 'Crear trabajador' }).click()
+}
+
 async function openBaseWorker(page) {
   await page.getByRole('button', { name: 'Detalle de Base Trabajador' }).click()
   await expect(page.getByRole('heading', { name: 'Detalle de la ficha' })).toBeVisible()
@@ -55,14 +69,7 @@ test('owner: CRUD disponible, persistencia real tras recarga e historial', async
   await openWorkers(page)
 
   await page.getByRole('button', { name: 'Nuevo trabajador' }).click()
-  await page.locator('#worker-employeeCode').fill('E2E-UI-001')
-  await page.locator('#worker-firstName').fill('Nuevo')
-  await page.locator('#worker-lastName').fill('Navegador')
-  await page.locator('#worker-document').fill('00000009D')
-  await page.locator('#worker-email').fill('nuevo.e2e@example.test')
-  await page.locator('#worker-phone').fill('600444444')
-  await page.locator('#worker-position').fill('Oficial E2E')
-  await page.getByRole('button', { name: 'Guardar cambios' }).click()
+  await completeNewWorker(page, { code: 'E2E-UI-001', firstName: 'Nuevo', lastName: 'Navegador', document: '00000009D', email: 'nuevo.e2e@example.test', phone: '600444444', position: 'Oficial E2E' })
   await expect(page.getByRole('status')).toContainText('Ficha guardada correctamente.')
   const history = page.locator('.worker-panel').filter({ has: page.getByRole('heading', { name: 'Historial de la ficha' }) })
   await expect(history).toContainText('Ficha creada')

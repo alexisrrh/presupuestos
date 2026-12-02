@@ -7,14 +7,14 @@ async function signIn(page) {
   await page.getByLabel('Correo').fill(admin.email)
   await page.getByLabel('Contraseña').fill(admin.password)
   await page.getByRole('button', { name: 'Iniciar sesion' }).click()
-  await expect(page.locator('h1, h2').filter({ hasText: /Fichaje|Presupuestos/ }).first()).toBeVisible()
+  await expect(page.locator('h1, h2').filter({ hasText: /Buenos días|Centro de operaciones|Fichaje|Presupuestos|Trabajadores|Jornadas|Control mensual|Licitaciones|Obras|Documentos/i }).first()).toBeVisible()
 }
 
 test.describe('CM-2 Control mensual', () => {
   test('admin abre el panel y ve el periodo actual sin formularios salariales', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await signIn(page)
-    await page.getByRole('button', { name: 'Control mensual' }).click()
+    await page.getByRole('button', { name: 'Control mensual', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'Control mensual' })).toBeVisible()
     await expect(page.getByLabel('Mes del control')).toBeVisible()
     await expect(page.getByText('Estimación no disponible')).toHaveCount(0)

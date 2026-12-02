@@ -15,7 +15,7 @@ async function signIn(page, user) {
     await page.waitForTimeout(1_000)
     await page.getByRole('button', { name: 'Iniciar sesion' }).click()
   }
-  await expect(page.locator('h1, h2').filter({ hasText: /Fichaje|Presupuestos/ }).first()).toBeVisible()
+  await expect(page.locator('h1, h2').filter({ hasText: /Buenos días|Centro de operaciones|Fichaje|Presupuestos|Trabajadores|Jornadas|Control mensual|Licitaciones|Obras|Documentos/i }).first()).toBeVisible()
 }
 
 test('2F: empleado solicita y administrador resuelve un fichaje olvidado', async ({ browser }) => {
@@ -40,7 +40,7 @@ test('2F: empleado solicita y administrador resuelve un fichaje olvidado', async
   const adminContext = await browser.newContext()
   const adminPage = await adminContext.newPage()
   await signIn(adminPage, users.admin)
-  await adminPage.getByRole('button', { name: 'Jornadas' }).click()
+  await adminPage.getByRole('navigation', { name: 'Navegacion principal' }).getByRole('button', { name: 'Jornadas', exact: true }).click()
   await expect(adminPage.getByRole('heading', { name: 'Jornadas' })).toBeVisible()
   await expect(adminPage.getByRole('heading', { name: 'Solicitudes de fichaje' })).toBeVisible()
   await expect(adminPage.getByText('full_day_forgotten')).toBeVisible()

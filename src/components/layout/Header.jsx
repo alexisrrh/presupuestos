@@ -33,6 +33,24 @@ function Header({
     saving: 'Guardando...',
   }[saveStatus || 'idle']
 
+  if (!isBudgetPage) {
+    return (
+      <header className="border-b border-[#d8dfdb] bg-white">
+        <div className="flex min-h-14 items-center justify-end px-4 py-2 sm:px-6 lg:px-8">
+          <button
+            type="button"
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm font-semibold text-[#111827] transition hover:bg-[#f3f4f6] focus:outline-none focus:ring-2 focus:ring-[var(--brand-navy)] focus:ring-offset-2"
+            aria-label="Cerrar sesión"
+            onClick={onSignOut}
+          >
+            <LogOut size={16} aria-hidden="true" />
+            Cerrar sesión
+          </button>
+        </div>
+      </header>
+    )
+  }
+
   return (
     <header className="border-b border-[#d8dfdb] bg-white">
       <div className="px-4 py-4 sm:px-6 lg:px-8">

@@ -15,6 +15,10 @@ export const WORK_DOCUMENT_CATEGORIES = Object.freeze({
 
 const STORAGE_BUCKET = 'work-documents'
 
+function normalizeRpcRow(data) {
+  return Array.isArray(data) ? data[0] : data
+}
+
 function safeFileName(name) {
   return String(name || 'documento').normalize('NFKC').replace(/[^\w.-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 120) || 'documento'
 }
@@ -58,17 +62,17 @@ export function createWorkService(client = requireSupabase()) {
     async create(payload) {
       const { data, error } = await client.rpc('create_work', { payload })
       if (error) throw error
-      return data
+      return normalizeRpcRow(data)
     },
     async update(id, payload, expectedRevision) {
       const { data, error } = await client.rpc('update_work', { work_id: id, payload, expected_revision: expectedRevision })
       if (error) throw error
-      return data
+      return normalizeRpcRow(data)
     },
     async changeStatus(id, status, expectedRevision) {
       const { data, error } = await client.rpc('change_work_status', { work_id: id, next_status: status, expected_revision: expectedRevision })
       if (error) throw error
-      return data
+      return normalizeRpcRow(data)
     },
     async listDocuments(workId) {
       const { data, error } = await client.from('work_documents').select('*').eq('work_id', workId).order('document_id').order('version', { ascending: false })

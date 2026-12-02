@@ -15,21 +15,27 @@ async function signInEmail(page) {
   await expect(page.getByRole('button', { name: 'Trabajadores' })).toBeVisible()
 }
 
+async function completeNewWorker(page) {
+  await page.locator('#worker-document').fill('00000008P')
+  await page.locator('#worker-firstName').fill('Acceso')
+  await page.locator('#worker-lastName').fill('Navegador')
+  await page.getByRole('button', { name: 'Continuar' }).click()
+  await page.locator('#worker-employeeCode').fill('E2E-ACCESS-001')
+  await page.locator('#worker-phone').fill('600999999')
+  await page.locator('#worker-status').selectOption('active')
+  await page.getByRole('button', { name: 'Continuar' }).click()
+  await page.getByLabel('Activar ahora').check()
+  await page.getByRole('button', { name: 'Continuar' }).click()
+  await page.getByRole('button', { name: 'Crear trabajador' }).click()
+}
+
 test('alta, login DNI/NIE, cambio de contraseña y baja con sesión previa', async ({ browser }) => {
   const adminContext = await browser.newContext(); const adminPage = await adminContext.newPage()
   await signInEmail(adminPage)
   await adminPage.getByRole('button', { name: 'Trabajadores' }).click()
   await adminPage.getByRole('button', { name: 'Nuevo trabajador' }).click()
-  await adminPage.locator('#worker-employeeCode').fill('E2E-ACCESS-001')
-  await adminPage.locator('#worker-firstName').fill('Acceso')
-  await adminPage.locator('#worker-lastName').fill('Navegador')
-  await adminPage.locator('#worker-document').fill('00000008P')
-  await adminPage.locator('#worker-phone').fill('600999999')
-  await adminPage.locator('#worker-status').selectOption('active')
-  await adminPage.getByRole('button', { name: 'Guardar cambios' }).click()
+  await completeNewWorker(adminPage)
   await expect(adminPage.getByRole('status')).toContainText('Ficha guardada correctamente.')
-  const accessRow = adminPage.locator('.worker-desktop-table tr').filter({ hasText: 'Acceso Navegador' })
-  await accessRow.getByRole('button', { name: 'Habilitar acceso' }).click()
   const accessDialog = adminPage.getByRole('dialog')
   await accessDialog.locator('#worker-access-password').fill(initial)
   await accessDialog.getByRole('button', { name: 'Habilitar acceso', exact: true }).click()

@@ -9,7 +9,7 @@ async function signIn(page, user) {
   await page.goto('/')
   await page.getByLabel('Correo').fill(user.email)
   await page.getByLabel('Contraseña').fill(user.password)
-  const destination = page.locator('h1, h2').filter({ hasText: /Fichaje|Presupuestos/ }).first()
+  const destination = page.locator('h1, h2').filter({ hasText: /Buenos días|Centro de operaciones|Fichaje|Presupuestos|Trabajadores|Jornadas|Control mensual|Licitaciones|Obras|Documentos/i }).first()
   for (let attempt = 0; attempt < 8; attempt += 1) {
     if (await destination.isVisible({ timeout: 250 }).catch(() => false)) break
     await page.getByRole('button', { name: 'Iniciar sesion' }).click().catch(() => {})
@@ -25,6 +25,10 @@ test('2H trabajador: inicio, fichaje abierto, historial, asistente y perfil', as
   await page.getByRole('button', { name: 'Registrar entrada' }).click()
   await expect(page.getByRole('button', { name: 'Registrar salida' })).toBeVisible()
   await page.screenshot({ path: '/evidence/phase2h-worker-open-390.png', fullPage: true })
+  // Keep the fixture isolated for the following worker tests: this test
+  // verifies the open state above, then closes the fictitious session.
+  await page.getByRole('button', { name: 'Registrar salida' }).click()
+  await expect(page.getByRole('button', { name: 'Registrar entrada' })).toBeVisible()
   await page.getByRole('button', { name: 'Historial' }).click()
   await page.screenshot({ path: '/evidence/phase2h-worker-history-390.png', fullPage: true })
   await page.getByRole('button', { name: 'Solicitar' }).click()
@@ -49,7 +53,7 @@ test('2H trabajador móvil estrecho: asistente y navegación sin desbordamiento'
 test('2H administración: calendario, trabajador, día y detalle', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await signIn(page, users.admin)
-  await page.getByRole('button', { name: 'Jornadas' }).click()
+  await page.getByRole('navigation', { name: 'Navegacion principal' }).getByRole('button', { name: 'Jornadas', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Jornadas', exact: true })).toBeVisible()
   await expect(page.getByLabel('Leyenda del calendario')).toBeVisible()
   await page.screenshot({ path: '/evidence/phase2h-admin-calendar-1440.png', fullPage: true })
