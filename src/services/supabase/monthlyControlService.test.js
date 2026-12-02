@@ -14,4 +14,3 @@ describe('monthlyControlService', () => {
   })
 })
 
-\n

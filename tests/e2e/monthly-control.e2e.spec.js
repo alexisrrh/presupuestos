@@ -39,4 +39,3 @@ test.describe('CM-2 Control mensual', () => {
   }
 })
 
-\n

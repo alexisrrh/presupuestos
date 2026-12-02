@@ -85,4 +85,3 @@ end $$;
 rollback;
 select 'phase_cal1e_controlled_detection: OK' as result;
 
-\n
