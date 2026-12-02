@@ -12,6 +12,7 @@ import EmployeeArea from './pages/EmployeeArea'
 import Workers from './pages/Workers'
 import WorkSessions from './pages/WorkSessions'
 import WorkReports from './pages/WorkReports'
+import Incidents from './pages/Incidents'
 import { isSupabaseConfigured } from './lib/supabaseClient'
 import Dashboard from './pages/Dashboard'
 import ForgotPassword from './pages/ForgotPassword'
@@ -19,6 +20,11 @@ import Login from './pages/Login'
 import NewBudget from './pages/NewBudget'
 import Register from './pages/Register'
 import Settings from './pages/Settings'
+import Documents from './pages/Documents'
+import MonthlyControl from './pages/MonthlyControl'
+import LaborAlerts from './pages/LaborAlerts'
+import Tenders from './pages/Tenders'
+import Works from './pages/Works'
 import SupabaseMissingConfig from './pages/SupabaseMissingConfig'
 import {
   clearMigratedLocalBusinessData,
@@ -466,8 +472,20 @@ function App() {
           <Workers membership={membership.membership} />
         ) : activePage === 'work-sessions' ? (
           <WorkSessions membership={membership.membership} />
+        ) : activePage === 'incidents' ? (
+          <Incidents />
+        ) : activePage === 'documents' ? (
+          <Documents membership={membership.membership} />
         ) : activePage === 'work-reports' ? (
           <WorkReports membership={membership.membership} />
+        ) : activePage === 'monthly-control' ? (
+          <MonthlyControl membership={membership.membership} />
+        ) : activePage === 'labor-alerts' ? (
+          <LaborAlerts />
+        ) : activePage === 'tenders' ? (
+          <Tenders membership={membership.membership} />
+        ) : activePage === 'works' ? (
+          <Works membership={membership.membership} />
         ) : activePage === 'time-tracking' ? (
           <EmployeeArea user={user} onSignOut={handleSignOut} />
         ) : (

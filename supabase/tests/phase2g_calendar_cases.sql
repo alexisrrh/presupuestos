@@ -1,6 +1,17 @@
 \set ON_ERROR_STOP on
 begin;
 
+-- Isolate this calendar fixture from browser suites that reuse the same
+-- synthetic workers. No real identities or other organizations are touched.
+delete from public.work_session_correction_request_audit_log
+where worker_id in ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa2', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb1');
+delete from public.work_session_correction_requests
+where worker_id in ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa2', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb1');
+delete from public.work_session_audit_log
+where worker_id in ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa2', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb1');
+delete from public.work_sessions
+where worker_id in ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa2', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb1');
+
 create function pg_temp.assert_true(ok boolean, message text)
 returns void language plpgsql as $$
 begin

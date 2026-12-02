@@ -1,12 +1,15 @@
-import { BarChart3, CalendarClock, Clock3, Home, Settings, Users } from 'lucide-react'
+import { AlertCircle, AlertTriangle, CalendarClock, ClipboardList, Clock3, Home, Users, Gavel, HardHat } from 'lucide-react'
 
 const navigation = [
   { id: 'dashboard', label: 'Inicio', icon: Home },
   { id: 'time-tracking', label: 'Fichar', icon: Clock3 },
   { id: 'work-sessions', label: 'Jornadas', icon: CalendarClock },
-  { id: 'work-reports', label: 'Informes', icon: BarChart3 },
+  { id: 'incidents', label: 'Incidencias', icon: AlertCircle },
+  { id: 'labor-alerts', label: 'Alertas', icon: AlertTriangle },
+  { id: 'monthly-control', label: 'Control mensual', icon: ClipboardList },
   { id: 'workers', label: 'Trabajadores', icon: Users },
-  { id: 'settings', label: 'Ajustes', icon: Settings },
+  { id: 'tenders', label: 'Licitaciones', icon: Gavel },
+  { id: 'works', label: 'Obras', icon: HardHat },
 ]
 
 export default function MobileBottomNav({ activePage, onNavigate }) {
@@ -16,7 +19,7 @@ export default function MobileBottomNav({ activePage, onNavigate }) {
       className="fixed inset-x-0 bottom-0 z-30 border-t border-[#d8dfdb] bg-white/95 px-2 pt-2 shadow-[0_-8px_24px_rgba(17,24,39,0.08)] backdrop-blur lg:hidden"
       style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
     >
-      <div className="mx-auto grid max-w-lg grid-cols-5 gap-1">
+      <div className="mx-auto grid max-w-2xl grid-cols-6 gap-1">
         {navigation.map((item) => {
           const Icon = item.icon
           const isActive = activePage === item.id || (item.id === 'dashboard' && activePage === 'budgets')

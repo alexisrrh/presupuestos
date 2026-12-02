@@ -13,7 +13,12 @@ async function serviceKey() {
   const signed = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(header + '.' + payload))
   return header + '.' + payload + '.' + b64url(String.fromCharCode(...new Uint8Array(signed)))
 }
-const response = (status: number, body: Record<string, unknown>) => new Response(json(body), { status, headers: { 'content-type': 'application/json' } })
+const corsHeaders = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-headers': 'authorization, apikey, content-type, x-client-info',
+  'access-control-allow-methods': 'POST, OPTIONS',
+}
+const response = (status: number, body: Record<string, unknown>) => new Response(json(body), { status, headers: { 'content-type': 'application/json', ...corsHeaders } })
 const fail = (status: number, code: string) => response(status, { error: code })
 const uuid = (value: unknown) => typeof value === 'string' && /^[0-9a-f-]{36}$/i.test(value)
 const documentValue = (value: unknown) => typeof value === 'string' ? value.toUpperCase().replace(/[\s.-]/g, '') : ''
@@ -67,7 +72,7 @@ async function login(body: Record<string, unknown>) {
   const document = documentValue(body.document); if (!document || typeof body.password !== 'string') return fail(401, 'invalid_credentials')
   const users = await adminUsersByEmail(emailFor(document)); if (users.length !== 1) return fail(401, 'invalid_credentials')
   const result = await fetch(authUrl + '/token?grant_type=password', { method: 'POST', headers: { apikey: anonKey, 'content-type': 'application/json' }, body: json({ email: emailFor(document), password: body.password }) })
-  if (!result.ok) return fail(401, 'invalid_credentials'); return new Response(await result.text(), { status: 200, headers: { 'content-type': 'application/json' } })
+  if (!result.ok) return fail(401, 'invalid_credentials'); return new Response(await result.text(), { status: 200, headers: { 'content-type': 'application/json', ...corsHeaders } })
 }
 async function changePassword(body: Record<string, unknown>, token: string) {
   if (typeof body.password !== 'string' || body.password.length < 8) return fail(422, 'invalid_request')
@@ -87,6 +92,7 @@ async function resetWorkerPassword(body: Record<string, unknown>, token: string,
   return result.ok ? response(200, { status: 'reset' }) : fail(400, 'password_reset_failed')
 }
 Deno.serve(async (request) => {
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders })
   if (request.method !== 'POST') return fail(405, 'method_not_allowed')
   let body: Record<string, unknown>; try { body = await request.json() } catch { return fail(400, 'invalid_json') }
   if (body.operation === 'login') return login(body)

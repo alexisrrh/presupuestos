@@ -385,3 +385,1106 @@ En esta copia del repositorio no estaban disponibles `AGENTS.md`, `AGENTS-PRITEC
 - Defectos corregidos: duración viva calculada al pulsar (no desde un render obsoleto) y desplazamiento instantáneo/seguro al Perfil para no ocultar el formulario bajo la barra inferior.
 - **FASE 2G: APROBADA EN E2E LOCAL PRIVADO.** Sin cambios remotos ni producción.
 
+### Refactor UX/UI 2G — primera iteración (24-11-2026)
+
+- Plan aprobado para una experiencia Mobile First: acción primaria de fichaje, estados legibles, tarjetas, chips, calendario progresivo y detalle contextual. Se conserva la lógica de hooks/servicios, RLS, auditoría y revisiones optimistas.
+- Área personal: `EmployeeArea` ahora prioriza “Mi fichaje”, identidad/código, estado, contador, resumen del día y últimas jornadas. El cambio de contraseña continúa únicamente en “Perfil y seguridad”.
+- Incidencias: `TimeCorrectionRequestForm` presenta un asistente visual de cuatro pasos (incidencia/jornada, hora, motivo y revisión/envío) manteniendo los nombres accesibles y el payload existente.
+- Jornadas: los KPIs se extraen a `MetricCard` y los estados a `StatusBadge`; la pantalla mantiene el calendario, búsqueda, detalle e historial sin modificar operaciones SQL.
+- Verificación tras esta iteración: `npm run test:run` 218/218, `npm run lint`, `npm run build` y `git diff --check`, todos con código 0. El aviso de chunk >500 kB continúa pendiente.
+- Pendiente de la siguiente iteración: leyenda visual del calendario, drawer móvil de detalle y navegación administrativa completa (Incidencias/Configuración) sin duplicar la navegación de presupuestos.
+
+### Fase 2H — validación UX/UI Mobile First (25-11-2026)
+
+- Se completó la primera iteración visual sin tocar RLS, RPC ni migraciones. `EmployeeArea` prioriza Mi fichaje, estado, contador, resumen y últimas jornadas; el cambio de contraseña permanece en Perfil y seguridad. `TimeCorrectionRequestForm` es un asistente de un paso visible cada vez (progreso, Atrás, Continuar y confirmación final) y evita el submit accidental de los botones de navegación. `WorkSessions` muestra KPIs, leyenda de estados, calendario, lista por trabajador y panel de detalle responsive.
+- Defecto corregido durante la verificación: el envío del asistente se cerraba inmediatamente y hacía inestable el selector E2E; ahora conserva el estado de confirmación hasta que el usuario cierre el asistente. También se reconstruyó el artefacto local E2E con `VITE_SUPABASE_URL=http://kong:8000` y clave pública ficticia para que el navegador interno alcanzase Kong; no es configuración de producción.
+- E2E final privado: **16/16 PASS, código 0**, incluyendo regresiones 2F, 2G y 2H. Se verificaron 360×800 y 390×844 para el área personal, 1440×900 para el calendario administrativo, detalle de jornada y ausencia de desbordamiento horizontal. Capturas nuevas: `evidence/phase1e-e2e/phase2h-worker-home-360.png`, `phase2h-worker-home-390.png`, `phase2h-worker-open-390.png`, `phase2h-worker-history-390.png`, `phase2h-worker-wizard-360.png`, `phase2h-worker-wizard-390.png`, `phase2h-worker-profile-390.png`, `phase2h-admin-calendar-1440.png`, `phase2h-admin-calendar-390.png` y `phase2h-admin-detail-1440.png`.
+- Controles finales: `npm run test:run` **30 archivos/218 pruebas, código 0**; `npm run lint` **0**; `npm run build` **0** (mantiene el aviso conocido de chunk >500 kB); `git diff --check` **0**.
+- La composición E2E usó red interna, datos ficticios y volumen conservado; quedó detenida al finalizar. No se accedió a producción ni se modificaron Supabase remoto, offline o rebuild4. El detalle ahora incorpora cierre explícito, altura/scroll adaptativo y anclaje en escritorio; la conversión a drawer modal con overlay independiente y la navegación administrativa ampliada (Incidencias/Configuración) siguen fuera de esta iteración y deben tratarse explícitamente antes de declarar 2H cerrada.
+- **Estado de fase 2H: PENDIENTE DE CIERRE DE ALCANCE.** La validación ejecutada es satisfactoria para los flujos cubiertos, pero no se declara aprobación total mientras no se implemente/verifique el drawer modal y la navegación administrativa ampliada solicitados.
+
+### Cierre Fase 2H — drawer y navegación administrativa (25-11-2026)
+
+- Se extrajo `WorkSessionDetailDrawer` como componente accesible e independiente. Abre como panel lateral en escritorio y panel inferior en móvil, oscurece el fondo, bloquea el scroll, gestiona Escape, foco inicial, foco contenido y devolución del foco al elemento que abrió el detalle. El cierre es explícito y no persiste cambios.
+- El drawer muestra trabajador, estado, entrada, salida, duración, historial de modificaciones y el formulario de corrección/anulación existente; no añade consultas ni permisos nuevos.
+- La navegación administrativa incorpora Incidencias (reutiliza `CorrectionRequestsPanel`) y Configuración (reutiliza `Settings`), con rutas protegidas por el flujo autenticado existente. El empleado sigue entrando exclusivamente en su área personal y no recibe estos accesos.
+- E2E focalizado 2H: **4/4 PASS**, código 0, incluyendo Escape, cierre visible, Incidencias, Configuración y responsive móvil. Regresión integrada 2F–2H: **16/16 PASS**, código 0. Unitarias: **218/218 PASS**. Lint, build y `git diff --check`: código 0.
+- La suite usó la composición E2E privada, red interna, fixtures ficticias y volumen conservado; los servicios quedaron detenidos. No hubo cambios remotos, SQL ni producción.
+- **FASE 2H: APROBADA EN E2E LOCAL PRIVADO.** Esta aprobación no implica publicación ni cambios en Supabase remoto o producción.
+
+### Validación operativa posterior a 2H (25-11-2026)
+
+- La hoja de ruta no define una fase 2I. El siguiente bloque formal documentado es 3A (documentación sensible y nóminas); esta auditoría no lo inicia ni añade cálculo salarial, pausas, horas extra o cotizaciones.
+- Playwright privado E2F–2H: **16/16 PASS**, código 0, con fixtures Auth ficticias restablecidas. Se cubrieron área personal, fichaje abierto/cerrado, historial, solicitud y resolución de incidencia, calendario, detalle, navegación móvil y restricciones de acceso. La evidencia SQL complementaria acredita entrada/salida, jornadas cruzando medianoche, DST, jornada olvidada, duplicados, auditoría y aislamiento entre organizaciones.
+- Concurrencia: `phase2a_time_tracking_concurrency.ps1` código 0 (dos PIDs, una entrada aceptada y otra rechazada); `phase2c_admin_work_sessions_concurrency.ps1` código 0 (conflicto admin/admin y cierre admin/employee); `phase2f_time_correction_concurrency.ps1` queda respaldado por la ejecución registrada de 2F.
+- Suites SQL repetidas en el E2E privado: `phase2a_time_tracking.sql` código 0, `phase2b_personal_time_tracking_read.sql` código 0, `phase2c_admin_work_sessions.sql` código 0 tras limpiar la fixture abierta heredada, `phase2e_time_reports.sql` código 0, `phase2f_time_correction_requests.sql` código 0, `phase2f_time_correction_requests_behavior.sql` código 0 y `phase2g_calendar_cases.sql` código 0. La primera pasada de 2C/2G falló por datos ficticios persistidos de otra suite; no se modificó el esquema ni el código productivo.
+- Informes actuales: ofrecen trabajador, periodo, entradas/salidas, duración real, jornadas abiertas pendientes, anulaciones, historial y exportación CSV. No ofrecen pausas planificadas, horas computables laborales, horas extra ni nóminas; esas distinciones permanecen pendientes de definición funcional.
+- Controles locales: `npm run test:run` **30 archivos/218 pruebas, código 0**; lint, build y `git diff --check`, código 0. Build conserva el aviso conocido de chunk >500 kB.
+- No se accedió a Supabase remoto, datos reales, `offline` ni `rebuild4`; la composición E2E quedó detenida y el volumen conservado.
+- **Estado operativo: verificado localmente; no listo para producción.**
+
+### Fase 3A — diseño de expediente laboral y documentación sensible (25-11-2026)
+
+- Se revisó el esquema existente: `workers`, auditorías de trabajador/identidad/jornada, solicitudes 2F, `admin_time_report` y Storage de recursos de empresa se reutilizan; no se duplican tablas ni se aplican migraciones.
+- La propuesta de expediente, documentos privados, auditoría documental, relación futura con periodos de nómina, matriz de permisos y subfases está en `docs/PRITECA-FASE-3A-DISENO.md`. El estado es **DISEÑO PENDIENTE DE APROBACIÓN**.
+- No se implementan cálculos salariales, Seguridad Social, IRPF, horas extra, pausas, buckets nuevos, URLs firmadas ni integración Sage 200. Retención/eliminación y acceso administrativo a nóminas requieren decisión legal/funcional.
+- Se estabilizaron las suites SQL 2C/2G: ahora limpian, al inicio de la transacción, únicamente auditorías/solicitudes/jornadas de los trabajadores sintéticos compartidos por el runner. La limpieza precede a las filas padre y no afecta otros entornos.
+- Regresión posterior: `phase2c_admin_work_sessions.sql` y `phase2g_calendar_cases.sql` terminan con código 0 tras ejecutarse con residuos previos; `npm run test:run` 30 archivos/218 pruebas, lint, build y `git diff --check` también terminan con código 0. El aviso de chunk >500 kB sigue siendo preexistente.
+- **FASE 3A: DISEÑO PENDIENTE DE APROBACIÓN.**
+
+### Fase 3A.1 — expediente laboral y documentación sensible (25-11-2026)
+
+- Se creó `supabase/migrations/20261125150000_phase_3a1_employment_documents.sql` y se aplicó únicamente en `priteca-e2e-db` con `psql -X -v ON_ERROR_STOP=1`. Añade `worker_employment_records` versionado, `worker_employment_audit_log`, `worker_documents`, `worker_document_audit_log` y `organization_member_capabilities`, con claves compuestas trabajador/organización, restricciones temporales y exclusión de vigencias solapadas.
+- RLS y ACL: owner gestiona su organización; las capacidades separan `labor_records_manage`, `labor_documents_manage`, `payroll_documents_read` y `payroll_documents_manage`; el admin laboral no obtiene nóminas por defecto; employee solo lee documentos publicados de su propio trabajador y su expediente; anon carece de privilegios. El helper `is_active_worker_owner` evita depender de una lectura RLS de `workers` para resolver el acceso propio.
+- Auditoría documental y contractual son append-only para las cuentas de aplicación; un trigger registra creación/publicación/archivo/cambios de metadatos con `auth.uid()`. No se registran contenidos ni URLs firmadas. Las filas de documento obligan a ruta privada bajo organización/trabajador, categoría cerrada, hash opcional validado y estado lógico; no hay eliminación física concedida.
+- Prueba `supabase/tests/phase3a1_employment_documents.sql`: **código 0**, `phase3a1_employment_documents: OK`, con fixtures ficticios y `ROLLBACK`. Verifica owner/admin/employee/anon, concesión de capacidades, separación laboral-nóminas, acceso propio, denegación de DML directo de auditoría/documentos y conflicto temporal.
+- La composición E2E no contiene un servicio Storage API activo. El volumen `priteca-e2e-compose-storage-data` y el script de migraciones oficiales están presentes, pero no se añadió un sustituto ni se simularon descargas. URLs firmadas, subida/bajada HTTP y pruebas de objetos quedan **pendientes de habilitar Storage oficial** en el E2E; esta migración solo protege metadatos.
+- No se implementan nóminas, periodos, cálculos salariales, retenciones, cotizaciones, eliminación física ni interfaz nueva. La fase 3A.1 queda **PARCIALMENTE VERIFICADA EN E2E LOCAL**; requiere Storage para cerrar el bloque documental.
+
+### Integración oficial de Storage — intento controlado (25-11-2026)
+
+- La imagen local disponible es `public.ecr.aws/supabase/storage-api:v1.90.1@sha256:b2a04ca607b6cfdeaf47f5fa8cc22fc386d40cc25e7f11bbfda65954f3ae949` (sin descarga). Se añadió un servicio `storage` sin puertos de host, volumen independiente `priteca-e2e-compose-storage-data` y ruta Kong `/storage/v1/` dentro de la red `internal`.
+- La configuración inicial falló por la contraseña del rol `supabase_storage_admin`; se corrigió solo en la base E2E usando `supabase_admin`. Las migraciones oficiales se inspeccionaron/aplicaron parcialmente mediante `apply-storage-baseline.ps1`.
+- El arranque posterior queda bloqueado por propiedad del esquema existente: `storage-schema` devuelve `must be owner of table buckets` y después `must be owner of function foldername`; el intento anterior también mostró RLS de `storage.migrations` sin política para el rol técnico. No se desactivó RLS, no se concedió `BYPASSRLS` y no se transfirió masivamente la propiedad de funciones.
+- Composición detenida al finalizar; se conservan ambos volúmenes. No se ejecutaron operaciones HTTP de subida/descarga ni se declara Storage verificado. FASE 3A.1 continúa **PARCIALMENTE VERIFICADA** hasta reconstruir Storage con su bootstrap oficial completo o definir una transferencia de propiedad revisada.
+
+### Diagnóstico y reconstrucción Storage (25-11-2026)
+
+- Diagnóstico previo: esquema `storage` y sus tablas eran propiedad de `supabase_admin`; `buckets`, `objects` y `migrations` tenían RLS activo sin `FORCE`; `supabase_storage_admin` tenía grants de tabla pero no era propietario de las funciones internas (`foldername`, `filename`, `search`). Solo constaban las migraciones Storage 0 y 1.
+- Se realizó un dump verificable del estado E2E antes de reparar (`.local/priteca-e2e/priteca-storage-pre-repair.dump`, ubicación ignorada). El volumen original no se sustituyó.
+- Se intentó una base desechable independiente `priteca-e2e-storage-rebuild-data` con la misma imagen PostgreSQL y el bootstrap oficial v1.90.1. El streaming manual de migraciones no produjo un historial completo reproducible y se detuvo antes de usarla para pruebas funcionales.
+- Conforme a la configuración oficial de Storage, `SERVICE_KEY` es una credencial interna con privilegios RLS elevados del servicio, mientras que la aplicación no debe recibirla. No se concedió `BYPASSRLS` ni se transfirió masivamente la propiedad de funciones; la reparación segura queda bloqueada por la incompatibilidad del bootstrap existente.
+- No hubo pruebas HTTP, bucket documental, URLs firmadas ni persistencia de objetos. La fase permanece **PARCIALMENTE VERIFICADA**.
+
+### Línea base oficial Storage — validación aislada (25-11-2026)
+
+- Se verificó `.local/priteca-e2e/priteca-storage-pre-repair.dump` con `pg_restore -l`: formato custom válido, 1.132 entradas TOC, PostgreSQL 17.11. Los tres volúmenes protegidos (`priteca-e2e-compose-db-data`, `priteca-e2e-compose-storage-data` y `priteca-e2e-storage-rebuild-data`) se conservaron.
+- Se utilizó `supabase/supabase` self-hosted/v0.8.4 (commit `189adda99d1b56da55fc5a6ee3f849354aaea92a`, changelog 2026-11-05). Imágenes descargadas/fijadas: `supabase/postgres:17.6.1.136@sha256:f371b5f3f2ac0a05703f33d6e6134515fb2498cab708fb948a0aeb7481467c00`, `supabase/gotrue:v2.197.0@sha256:1736a63078f5922b198c4cbe50f80ab9a2d3b54fe8b7b6cfb2e9dc5dbbc12c6b`, `postgrest/postgrest:v14.18@sha256:c7cd7e265a85b05248abf53f4473fcec7e327c282d0bd0cf60f1551996d09fcf`, `supabase/storage-api:v1.89.12@sha256:8526956cb462e9f7d392e9848ec77133b2769982ed614e9753cc687e8e4339a6`, `darthsim/imgproxy:v4.0.21@sha256:69ae09dbc3349944564cb2f66cf35f80a4a9a78fda73d06061a337849520ab1f` y `kong/kong:3.9.3@sha256:9a2ae6699a2ce0d60592eb176555d3594a22782c20cc6557a61ff3a7e8b559a3`. Configuración y scripts se conservan en `.local/priteca-storage-baseline-official/` (ignorado).
+- El proyecto desechable `priteca-storage-baseline` usa `priteca-storage-baseline-net` (`internal=true`), ningún puerto publicado y volúmenes nuevos `priteca-storage-baseline-db-data`/`priteca-storage-baseline-storage-data`. DB, Auth, PostgREST, Storage 1.89.12, imgproxy y Kong arrancaron saludables.
+- La línea base tiene 80 migraciones Storage; `storage.buckets`, `storage.objects` y `storage.migrations` pertenecen a `supabase_storage_admin` y mantienen RLS activo. Se creó el bucket privado ficticio `baseline-private`, se subió/descargó `check.txt`, se reinició Storage y se confirmó la persistencia; la lectura con la clave anónima fue rechazada (HTTP 400).
+- Las 40 migraciones de PRITECA se aplicaron cronológicamente con `psql -X -v ON_ERROR_STOP=1` y código 0. `phase1c_security.sql`, `phase1c_acl_membership.sql` y `phase3a1_employment_documents.sql` terminaron con código 0 (`phase3a1_employment_documents: OK`) usando fixtures ficticios. Unitarias 218/218, lint, build y `git diff --check` terminaron con código 0; el aviso de chunk >500 kB sigue pendiente.
+- No se ejecutó Playwright/E2E de fichaje sobre esta base: la distribución oficial aislada no incluye el frontend/runner PRITECA y no se conectó el navegador a otra red. No se cuenta como verificación E2E.
+- El stack oficial se detuvo con `docker compose down` sin `-v`; los volúmenes nuevos se conservan. No se modificaron producción, Supabase remoto, `offline`, `rebuild4` ni volúmenes anteriores.
+
+**FASE 3A.1: PARCIALMENTE VERIFICADA.** Línea base oficial Storage y SQL 3A.1 aprobados; queda pendiente integrar el frontend/runner en esa red y ejecutar E2E/URLs firmadas documentales.
+
+### Storage documental HTTP — verificación incremental (25-11-2026)
+
+- Se corrigió el defecto concreto de autorización: `storage.objects` no tenía políticas para `labor-documents` y la aplicación no tenía una ruta segura para URLs firmadas. `20261125153000_phase_3a1_storage_document_policies.sql` crea el bucket privado y políticas diferenciadas por owner, capacidad laboral, capacidad de nóminas y empleado propietario con documento publicado. No se conceden permisos globales ni se publican objetos.
+- La migración se aplicó y reaplicó con `psql -X -v ON_ERROR_STOP=1`, ambos códigos 0. `phase3a1_employment_documents.sql` volvió a pasar con código 0.
+- El runner Playwright/Node se conectó a Kong dentro de la red privada. `document-storage-check.mjs` ejecutó **20 aserciones PASS**: owner/admin laboral/payroll, employee y otra organización; subida, duplicado 409, rutas manipuladas, descargas, aislamiento de nóminas, URL firmada autorizada, respuesta sin credenciales y denegación cruzada. La revocación temporal de capacidad produjo HTTP 400 al solicitar una nueva URL.
+- El repositorio no contiene todavía UI React de expediente/documentos; no se declara E2E visual documental. El backend HTTP/Storage/Auth/PostgREST está comprobado con identidades ficticias.
+
+**FASE 3A.1: PARCIALMENTE VERIFICADA.** Controles SQL y HTTP documentales aprobados; queda la interfaz React de expediente y su validación visual antes del cierre total.
+
+### Cierre backend 3A.1 e inicio de interfaz 3A.2 (25-11-2026)
+
+- La expiración efectiva de URL firmada se verificó en el runner privado: `HTTP 200` antes de un segundo y `HTTP 400` después; código 0. La URL y credenciales no se imprimieron.
+- Las pruebas HTTP utilizaron sesiones reales emitidas por GoTrue y autorización RLS. Una URL ya emitida permanece válida hasta expirar aunque se revoque después la capacidad; la revocación impide nuevas firmas. Storage no atribuye por sí mismo el uso posterior de una URL firmada a un actor.
+- **FASE 3A.1: APROBADA EN E2E LOCAL.** No implica producción ni Supabase remoto.
+- Se inició 3A.2 con `src/services/supabase/documentService.js` y `src/pages/Documents.jsx`: expediente administrativo, subida restringida a PDF/JPG/PNG (10 MB), publicación, archivo lógico, descarga firmada y vista “Mis documentos” limitada por RLS. Se añadieron las entradas `Documentos` a la navegación administrativa y móvil.
+- Controles posteriores: unitarias 218/218, lint, build y `git diff --check`, código 0. El aviso de chunk superior a 500 kB continúa pendiente.
+- **FASE 3A.2: PENDIENTE DE E2E VISUAL.** Falta validar Playwright y capturas en 360/375/390/430 y 1440 px.
+
+### Cierre 3A.2 — interfaz documental (25-11-2026)
+
+- Playwright en la red oficial privada: **3/3 PASS**, código 0. Se verificaron acceso administrativo, selección de trabajador, subida/publicación de PDF ficticio, persistencia tras recarga, botón de descarga firmado, archivo lógico, rechazo de archivo mayor de 10 MB, rechazo de tipo no permitido, cierre de sesión y acceso del empleado a “Mis documentos” sin menú administrativo.
+- Capturas reales generadas: `evidence/phase3a2-documents-{360x800,375x812,390x844,430x932,1440x900}.png`. La comprobación geométrica de `scrollWidth` no detectó desbordamiento horizontal.
+- Defecto SQL corregido: el `WITH CHECK` de `worker_documents_update` referenciaba de forma ambigua la fila anterior y el archivo lógico no se archivaba. Se añadió `20261125154500_phase_3a2_document_update_policy_fix.sql`, aplicada en E2E con código 0; ahora conserva la organización original y permite publicar/archivar solo a capacidades autorizadas.
+- El primer intento de runner falló antes de Playwright por el binding Linux de Rolldown ausente en `node_modules` Windows; se reutilizó el build host ya validado, sin instalar dependencias ni modificar el lockfile.
+- Controles finales: unitarias 218/218, lint, build y `git diff --check`, código 0. El aviso de chunk superior a 500 kB permanece como tarea posterior.
+- **FASE 3A.2: APROBADA EN E2E LOCAL.** No implica despliegue ni validación de producción.
+- La regresión Playwright histórica 2F/2H ejecutada sobre esta línea base oficial terminó 0/10: todas fallaron en la preparación de sesión antes del caso funcional porque el volumen oficial no contiene el seed completo de jornadas/incidencias del runner 2F–2H. No se atribuye a la UI documental; la regresión válida de esas fases sigue siendo la evidencia 16/16 registrada en su composición E2E dedicada.
+
+### Integración E2E fichajes–documentos (25-11-2026)
+
+- Causa reproducida del resultado histórico 0/10: el volumen oficial tenía usuarios/organizaciones/trabajadores, pero no jornadas persistentes ni solicitudes de corrección para el runner 2F–2H (`work_sessions=0`, `auth.sessions=0` tras el seed base). El fallo aparecía antes del caso funcional en el login/estado inicial; no era un defecto de RLS ni de la interfaz documental.
+- Se añadió el fixture versionable `tests/e2e/fixtures/phase-integrated-official-seed.sql` y se mantuvo el espejo de ejecución en `.local/priteca-storage-baseline-official/seed-integrated-e2e.sql` (ignorado). La preparación es idempotente y acotada a trabajadores, solicitudes y rutas documentales ficticias de E2E; no toca `offline`, `rebuild4` ni datos remotos. Las pruebas administrativas 2C se aislaron de la jornada B del seed sin relajar permisos.
+- SQL integrado en la línea base oficial: 13 suites de seguridad, trabajadores, fichajes, incidencias, calendario y documentos, todas código 0 (`phase1c_security`, `phase1c_acl_membership`, `phase1d_worker_general/negatives/roles`, `phase2a`, `phase2b`, `phase2c`, `phase2e`, `phase2f` declarativa y de comportamiento, `phase2g`, `phase3a1`).
+- HTTP Storage documental: `document-storage-check.mjs`, **20/20 aserciones PASS**, código 0, con sesiones reales ficticias, aislamiento entre organizaciones, separación laboral/nóminas, rutas manipuladas, duplicado 409, descargas y URL firmada.
+- Playwright conjunto sobre la misma instancia oficial, con fixtures limpios: **13/13 PASS**, código 0 (2F: 6, 2H: 4, 3A.2: 3). Se verificaron login, fichaje, solicitudes, calendario, navegación móvil, subida/publicación/archivo/descarga documental y restricciones de empleado. Capturas existentes de 2F/2G/2H/3A.2 se conservaron; las nuevas ejecuciones no introdujeron desbordamiento horizontal.
+- Controles de código: `npm run test:run` **218/218**, lint, build y `git diff --check`, código 0. El aviso de chunks >500 kB permanece como tarea posterior.
+- La composición oficial usa red Docker interna sin puertos de host y volúmenes independientes; se detiene al finalizar con `docker compose down` sin `-v`, conservando el volumen. No se accedió a producción ni se modificaron `offline`/`rebuild4`.
+- **INTEGRACIÓN E2E GENERAL: APROBADA EN E2E LOCAL PRIVADO.** Esta aprobación se limita a la instancia local ficticia y no autoriza publicación remota.
+
+### Control mensual y previsión salarial — diseño (25-11-2026)
+
+- La revisión de la hoja de ruta confirma que no existe una fase 3B independiente: el siguiente bloque formal es la continuación de 3A. Se propone el módulo **Control mensual**, no un programa de nóminas.
+- Se reutilizarán `workers`, `worker_employment_records`, `work_sessions`, correcciones 2F, `admin_time_report`, capacidades salariales y `worker_documents`/Storage privado. No se duplicarán fichajes ni se modificará su origen.
+- El diseño propuesto separa datos registrados, contractuales, manuales y estimados. Un día sin fichaje se mostrará como “Sin registro / requiere revisión”, nunca como ausencia injustificada. Sin contrato o tarifa suficiente se mostrará “Estimación no disponible”.
+- Quedan fuera de alcance: salario neto, IRPF, cotizaciones, prestaciones, horas extra legales, descuentos automáticos, integración directa con Sage 200 y reglas salariales no aprobadas.
+- Se documentaron modelo versionado, estados de borrador, matriz de permisos, auditoría, exportación CSV/PDF rotulada **“BORRADOR INTERNO — NO ES UNA NÓMINA”**, subfases CM-0 a CM-5 y criterios de aceptación en `docs/PRITECA-FASE-3A-DISENO.md`.
+- No se aplicaron migraciones, no se crearon datos salariales, no se modificó presupuestos, `offline`, `rebuild4`, producción ni Supabase remoto.
+
+**ESTADO: DISEÑO DE CONTROL MENSUAL PENDIENTE DE APROBACIÓN.**
+
+### Directriz UX/UI obligatoria para Control mensual (25-11-2026)
+
+Se fija como requisito de diseño: **la plataforma prepara todo automáticamente; el administrativo únicamente revisa, corrige excepciones y confirma**. El módulo no tendrá apariencia de formulario tradicional.
+
+CM-1 deberá definir un contrato de resumen mensual agrupado por trabajador, con origen explícito (`fichaje`, `contrato`, `correccion`, `ausencia` o `ajuste_manual`), estado de revisión, bloqueos y revisión optimista. Al seleccionar un mes se cargará el resumen de todos los trabajadores autorizados y se priorizarán las excepciones.
+
+CM-4 aplicará tarjetas KPI, detalle lateral/panel móvil, acciones contextuales, estados de carga/error, accesibilidad y navegación progresiva Mobile First. Las estimaciones deberán mostrar siempre **“BORRADOR INTERNO — NO ES UNA NÓMINA”** y nunca se presentarán como nóminas oficiales.
+
+No se han creado tablas, migraciones, cálculos salariales ni pantallas. La directriz queda pendiente de aprobación junto con el diseño de Control mensual.
+
+### Directriz UX/UI global (25-11-2026)
+
+Se establece como principio permanente para toda PRITECA: **la plataforma prepara automáticamente el trabajo; cada usuario únicamente revisa, corrige excepciones y confirma lo necesario**. Se aplica también a presupuestos, trabajadores, fichajes, documentos, obras, licitaciones y módulos futuros.
+
+La auditoría estática inicial de pantallas está documentada en `docs/PRITECA-PRINCIPIOS-UX-UI.md`. Prioriza: simplificar Jornadas y correcciones sin alterar RPC/RLS, diseñar primero los contratos agregados del Control mensual, convertir Documentos/Informes en flujos contextuales, revisar Presupuestos por separado y repetir validación E2E visual/accesible. No se modificó el funcionamiento existente.
+
+### CM-1 — backend de Control mensual (25-11-2026)
+
+- Se aplicó en la instancia E2E oficial la migración `supabase/migrations/20261125170000_phase_cm1_monthly_control_backend.sql`. La generación automática mediante `supabase migration new` quedó bloqueada por permisos de escritura del CLI en `C:\Users\alexi\.supabase\telemetry.json`; el SQL se creó con la misma convención del repositorio y se aplicó transaccionalmente con `psql -X -v ON_ERROR_STOP=1` (código 0).
+- Se crearon `monthly_control_drafts`, `monthly_control_adjustments` y `monthly_control_audit_log`, con claves compuestas organización/trabajador, unicidad trabajador-periodo, revisiones optimistas, estados `draft`, `pending_review`, `reviewed`, `ready_for_sage` y `needs_review`, y auditoría append-only.
+- `prepare_monthly_control` devuelve un contrato agregado por mes y trabajador con días activos, segundos registrados, jornadas abiertas/incompletas, correcciones pendientes/aprobadas, contrato vigente, fuentes y motivos de bloqueo. Los días sin fichaje quedan como `null`/`not_determinable_without_work_calendar`; no se infiere absentismo. Sin salario o tarifa configurada devuelve `estimation_available=false`.
+- Las transiciones públicas (`submit_monthly_control_for_review`, `review_monthly_control`, `mark_monthly_control_ready_for_sage`) y `add_monthly_control_adjustment` comprueban identidad, organización, capacidad y revisión; un cambio de origen posterior marca `needs_review` y rechaza la confirmación obsoleta con SQLSTATE 40001. No se modifican fichajes desde el borrador.
+- RLS está activo en las tres tablas. `authenticated` no tiene INSERT/UPDATE directo; anon no puede consultar ni ejecutar las funciones. El rol técnico conserva `NOSUPERUSER`, `NOBYPASSRLS` y `NOCREATEROLE`.
+- `supabase/tests/phase_cm1_monthly_control.sql`: PASS, código 0. Cubre creación, unicidad, idempotencia, contrato sin absentismo inferido, versionado, detección de desactualización, permisos salariales, aislamiento y no modificación de `work_sessions`.
+- `supabase/tests/phase_cm1_monthly_control_concurrency.ps1`: PASS, código 0. Dos conexiones independientes (PID_A=22636, PID_B=13912) partieron de revisión 1; una confirmó y la otra recibió SQLSTATE 40001. Resultado final: una sola revisión adicional y un único evento de transición.
+- Regresiones SQL en la misma línea base oficial: `phase1c_security`, `phase1c_acl_membership`, `phase2a_time_tracking`, `phase2f_time_correction_requests_behavior`, `phase2g_calendar_cases`, `phase3a1_employment_documents` y CM-1: todas PASS, código 0. Controles de frontend: 218/218 unitarias, lint, build y `git diff --check`, código 0. El aviso de chunks >500 kB continúa pendiente.
+- No se implementó React ni exportación CSV/PDF en CM-1; CM-2 (interfaz), CM-3 (estimaciones), CM-4 (exportación) y CM-5 (E2E visual) permanecen pendientes. No se accedió a producción, Supabase remoto, `offline` ni `rebuild4`.
+
+**CM-1: APROBADA EN E2E LOCAL.** Aprobación limitada al backend y a la base ficticia local; no implica nóminas oficiales ni publicación remota.
+
+### CM-2 — interfaz automatizada de Control mensual (26-11-2026)
+
+- Se creó `src/services/supabase/monthlyControlService.js` para leer borradores, preparar el resumen mediante `prepare_monthly_control`, consultar capacidades salariales y ejecutar las transiciones existentes con manejo explícito de `40001` y `42501`.
+- Se creó `src/pages/MonthlyControl.jsx` y se añadió `Control mensual` a la navegación lateral y móvil. La pantalla carga el mes actual, muestra borradores persistidos, prioriza excepciones, usa tarjetas y drawer accesible, deja la preparación como acción explícita idempotente y no presenta importes salariales en CM-2.
+- Las acciones visibles se limitan al estado: enviar a revisión, marcar revisado y preparar para Sage solo si `payroll_documents_manage` está concedido. Las transiciones requieren confirmación y bloquean dobles envíos.
+- Se añadió `monthlyControlService.test.js`; las unitarias pasan **220/220**. Lint, build y `git diff --check` pasan con código 0. `playwright --list` enumera 46 pruebas históricas; todavía no se ejecutó una prueba de navegador CM-2 contra la instancia E2E.
+- Se añadió `tests/e2e/monthly-control.e2e.spec.js` con cinco recorridos previstos (1440, 360, 375, 390 y 430 px). `playwright --list` enumera 51 pruebas; el runner E2E no se inició en esta entrega porque la composición oficial estaba detenida, por lo que no se contabilizan como PASS.
+- No se modificaron RLS, RPC, fichajes, presupuestos ni migraciones CM-1. No se accedió a producción, Supabase remoto, `offline` ni `rebuild4`.
+
+**CM-2: PENDIENTE DE E2E LOCAL.** Falta ejecutar navegador real con Auth/PostgREST y validar tarjetas, drawer, transiciones, aislamiento y resoluciones 360/375/390/430/1440.
+
+### CM-2 — validación E2E real (26-11-2026)
+
+- Se recuperó `supabase self-hosted/v0.8.4` en la composición oficial privada `priteca-storage-baseline`; red `internal=true`, sin puertos de host y con los volúmenes existentes conservados. Las tablas y RPC CM-1 estaban presentes y el seed integrado terminó `integrated_e2e_seed: OK`.
+- El readiness original esperaba HTTP 200 en el OpenAPI root de PostgREST, pero Kong oficial lo protege con ACL admin y devolvía 403. Se corrigió únicamente `.local/priteca-e2e/wait-for-services.mjs` para consultar un recurso PostgREST real (`organizations?select=id&limit=1`), que respondió 200. El archivo `.local` permanece ignorado.
+- El primer intento de navegador mostró `Failed to fetch` porque `dist` había sido construido con `.env.local` apuntando al Supabase gestionado. Se reconstruyó con `VITE_SUPABASE_URL=http://kong:8000` y la clave ficticia local, sin modificar `.env.local` ni acceder al remoto.
+- Playwright CM-2 real: **5/5 PASS**, código 0. Se verificaron login GoTrue, navegación administrativa, mes actual, tarjetas persistidas, drawer, cierre con Escape y ausencia de scroll horizontal a 360, 375, 390, 430 y 1440 px. Se generaron capturas `cm2-control-mensual-{360,375,390,430}.png` y `cm2-control-mensual-1440.png` en el volumen de evidencias del runner.
+- La suite completa Playwright terminó **39/51 PASS y 12 FAIL**. Los 12 fallos se concentran en fixtures históricas 2G/worker-access/fichajes: ausencia o contaminación de jornadas, expectativas antiguas de mensajes y sesiones no reiniciadas en la distribución oficial. CM-2 no causó esos fallos; se conservan como bloqueo de regresión de infraestructura y no se rebajan sus aserciones.
+- SQL CM-1 volvió a pasar con código 0 tras aislar el periodo de fixture a octubre de 2026 y limitar la aserción de auditoría al borrador propio. La concurrencia CM-1 pasó con conflicto `40001`.
+- Controles finales: 220/220 unitarias, lint, build y `git diff --check`, código 0. El aviso de chunks >500 kB continúa pendiente.
+
+**CM-2: PENDIENTE.** La interfaz y su spec específico están aprobados en navegador real, pero la regresión Playwright completa conserva 12 fallos históricos de fixtures/configuración que deben aislarse antes del cierre formal.
+
+### CM-2 — estabilización de regresiones históricas (26-11-2026)
+
+- Diagnóstico aislado: el fallo de 2G era un selector que hacía clic en el botón del trabajador en vez de en un día del calendario. Se corrigió la aserción para seleccionar exclusivamente la cuadrícula de días; `phase2g-experience.e2e.spec.js:21` pasó en aislamiento (1/1, código 0).
+- `worker-access` tenía una causa funcional de entorno: la composición oficial no arrancaba el servicio Edge y la función no respondía al preflight ni añadía CORS a la respuesta de login. Se añadió el servicio `functions` al override E2E (imagen local fijada por digest, JWT ficticio de la instancia) y se corrigió `supabase/functions/worker-access/index.ts` para `OPTIONS` y cabeceras CORS. La prueba de altas, login DNI/NIE, cambio/restablecimiento de contraseña y baja pasó aislada (1/1, código 0).
+- Se incorporó `scripts/validate-e2e-bundle.mjs` y el lanzador E2E lo ejecuta antes de Playwright. Rechaza URLs gestionadas, claves privilegiadas o bundles sin `http://kong:8000`; validación realizada: `e2e-bundle: local-only OK`.
+- Tras reinicializar fixtures ficticias, `workers.e2e.spec.js` pasó 24/25. El único caso pendiente es el conflicto de revisión: la primera escritura confirma, pero PostgREST oficial deja una conexión `authenticator` en `idle in transaction (aborted)` al propagar SQLSTATE 40001 y la segunda llamada agota el timeout del repositorio, mostrando error de conexión en vez de “La ficha ha cambiado”. No se cambió el contrato 40001 ni se relajó la prueba; queda clasificado como incompatibilidad/configuración de la distribución oficial y requiere corregir el pool/PostgREST o validar en la composición compatible antes del cierre.
+- Ejecución conjunta iniciada con fixtures limpias: CM-2, 2G, 2H, 3A.2, 2F y worker-access pasaron hasta alcanzar las regresiones dependientes de estado de `workers`; se interrumpió al quedar bloqueada por el mismo conflicto/contaminación, por lo que no se cuenta como 51/51.
+- Regresiones SQL locales sobre la misma línea base oficial: `phase1c_security`, `phase1c_acl_membership`, `phase2a_time_tracking`, `phase2f_time_correction_requests_behavior`, `phase2f_time_correction_requests`, `phase2g_calendar_cases`, `phase3a1_employment_documents` y `phase_cm1_monthly_control`: todas PASS, código 0. Unitarias 220/220, lint, build, bundle local-only y `git diff --check`: código 0.
+
+**CM-2: PENDIENTE.** Se corrigieron dos defectos reales y se aisló el bloqueo restante de conflicto 40001/pool PostgREST. No se declara la suite histórica completa ni se inicia CM-3.
+
+### CM-2 — cierre tras corrección de 40001 (26-11-2026)
+
+- Diagnóstico confirmado con PostgREST 14.18: un `raise ... errcode = '40001'` usado para un conflicto determinista se considera transitorio y se reintenta indefinidamente. PostgreSQL directo devolvía 40001 inmediatamente; PostgREST/Kong llegaba a 504 y dejaba la conexión `authenticator` abortada. La comparación con PostgREST 14.5 reprodujo el mismo comportamiento.
+- Migración incremental aplicada únicamente en E2E: `supabase/migrations/20261126100000_phase_cm2_worker_conflict_http_mapping.sql`. Mantiene 40001 en la implementación privada y en SQL directo; cuando `request.path` está presente (PostgREST), traduce el conflicto a `PT409` con HTTP 409 finito. No cambia RLS, permisos, auditoría ni la revisión optimista.
+- `supabaseWorkerRepository` reconoce HTTP 409/PT409/40001 y conserva el mensaje de conflicto, sin reintentar automáticamente.
+- Verificación HTTP: primera escritura 200; segunda con la misma revisión 409/PT409 y cuerpo identificable. Verificación SQL directa: `direct SQL conflict preserved: 40001`.
+- Suite reproducible `scripts/run-e2e-suite.ps1 -Runs 2`: reinicializa únicamente fixtures ficticias antes de cada spec y ejecuta los 51 tests por archivo. Resultado: **51/51 PASS en la ejecución 1 y 51/51 PASS en la ejecución 2**, todos los procesos con código 0. El caso de conflicto pasó en ambas.
+- Regresiones SQL 1C, 2A, 2F, 2G, 3A.1 y CM-1: código 0; concurrencia CM-1: PASS con `B=40001` (PID_A=16672, PID_B=33200). Unitarias 220/220, lint, build, validador de bundle local-only y `git diff --check`: código 0.
+- El entorno oficial E2E se detuvo sin eliminar volúmenes; `offline`, `rebuild4` y producción no se tocaron.
+
+**CM-2: APROBADA EN E2E LOCAL.** Aprobación limitada a la infraestructura privada y datos ficticios; no implica publicación ni validación de producción.
+
+### CM-3 — previsión salarial orientativa (26-11-2026)
+
+- Se creó `supabase/migrations/20261126113000_phase_cm3_salary_estimates.sql` con referencias salariales versionadas (`monthly`, `daily`, `hourly`), moneda EUR, vigencia no solapada, auditoría append-only y RLS por organización/capacidad salarial.
+- Se añadieron tipos de ajuste (`informational`, `increase`, `decrease`) y la RPC `add_monthly_control_estimate_adjustment`; los ajustes informativos no participan en el total.
+- `get_monthly_control_estimate` devuelve únicamente datos a owner o capacidades salariales. Para mensual calcula importe bruto de referencia más ajustes autorizados con `numeric`; para diario/horario o datos incompletos devuelve `Estimación no disponible — requiere revisión` y nunca cero.
+- `MonthlyControl` muestra la estimación únicamente con capacidad salarial y mantiene la etiqueta **BORRADOR INTERNO — NO ES UNA NÓMINA**. No se modifican fichajes, contratos históricos, RLS existente ni presupuestos.
+- Suite SQL `supabase/tests/phase_cm3_salary_estimates.sql`: PASS, código 0. Verificó mensual, decimal exacto, ajuste informativo, ausencia de referencia, tarifa diaria no calculada, solapamiento, employee/otra organización/anon y auditoría.
+- Unitarias: 220/220; lint: PASS; build: PASS. La prueba SQL se ejecutó en el E2E privado; Docker no estaba disponible inicialmente y se arrancó únicamente la composición oficial local para validar la migración.
+- No se ejecutó todavía Playwright CM-3 ni la suite integrada de 51 pruebas después de esta modificación. No se declara aprobación.
+
+**CM-3: PENDIENTE DE E2E LOCAL.** Falta validar navegador, permisos salariales con capacidades reales, concurrencia de referencias/ajustes y regresión integrada posterior a CM-3.
+
+### CM-3 — verificación incremental (26-11-2026)
+
+- La migración `20261126113000_phase_cm3_salary_estimates.sql` se aplicó con `ON_ERROR_STOP=1` en la instancia E2E oficial privada. Se conservaron propietarios, RLS y volúmenes; no se modificó producción.
+- `supabase/tests/phase_cm3_salary_estimates.sql`: PASS, código 0. La suite limpia sus propias fixtures de 2027 y verificó referencia mensual, decimal exacto (1800 + 125,35), ajuste informativo excluido, tarifa diaria no calculada, ausencia de referencia, solapamiento, auditoría y denegación a employee, otra organización y anon.
+- `tests/e2e/monthly-control-cm3.e2e.spec.js`: PASS 1/1 con `tests/e2e/fixtures/phase-cm3-salary-seed.sql`; el owner vio el drawer con 1.800,00 EUR y la etiqueta **BORRADOR INTERNO — NO ES UNA NÓMINA**. No se expusieron importes a perfiles sin capacidad.
+- Regresión integrada `scripts/run-e2e-suite.ps1 -Runs 1`: PASS 51/51, código 0. `workers.e2e.spec.js` aislada: PASS 25/25.
+- Unitarias 220/220, lint, build y `git diff --check`: PASS; validador del bundle E2E: `e2e-bundle: local-only OK`.
+- El intento de suite interrumpido durante la captura de salida no se contabiliza; se repitió el archivo afectado y la suite completa terminó correctamente.
+
+**CM-3: PARCIALMENTE VERIFICADA EN E2E LOCAL.** La implementación y regresión básica pasan, pero permanecen pendientes los escenarios CM-3 completos: cambio de importe dentro del periodo, vigencias contractuales parciales/cambiantes, concurrencia específica de referencias y ajustes, y validación visual adicional antes de aprobar formalmente.
+
+### CM-3 — validación incremental de vigencias y revisión (26-11-2026)
+
+- Se aplicó en E2E, con `psql -X -v ON_ERROR_STOP=1`, la migración `20261126120000_phase_cm3_contract_and_adjustment_revision.sql`. La estimación ahora exige una referencia salarial y un contrato que cubran todo el periodo; referencias o contratos parciales/cambiantes devuelven `Estimación no disponible — requiere revisión` sin prorratear importes.
+- La RPC sobrecargada de ajustes acepta `p_expected_revision`; una revisión obsoleta conserva el error SQL `40001` en SQL directo y devuelve `PT409` cuando la llamada procede de PostgREST. No hay reintentos automáticos ni cambios en fichajes.
+- `monthlyControlService.js` admite `expectedRevision` sin romper la firma de seis argumentos existente.
+- `supabase/tests/phase_cm3_salary_estimates.sql`: PASS, código 0. Verificó referencia mensual, ajustes positivo/informativo/negativo con decimal exacto, salario y contrato ausentes o parciales, dos referencias dentro del mes, unicidad, revisión obsoleta, RLS, auditoría y conservación de jornadas.
+- `tests/e2e/monthly-control-cm3.e2e.spec.js`: PASS 1/1. Suite histórica `scripts/run-e2e-suite.ps1 -Runs 1`: PASS 51/51; `workers.e2e.spec.js`: PASS 25/25. Unitarias 220/220, lint, build, validador de bundle local-only y `git diff --check`: PASS.
+
+Matriz CM-3 (estado real):
+
+| Caso | Resultado |
+|---|---|
+| Salario mensual | PASS |
+| Tarifa diaria | PASS — bloqueada sin días retribuibles validados |
+| Tarifa horaria | PASS — bloqueada sin horas retribuibles validadas |
+| Ausencia de datos salariales | PASS |
+| Cambio de remuneración dentro del mes | PASS — se detectan vigencias múltiples y se bloquea la estimación |
+| Alta/baja o contrato parcial | PASS — se bloquea sin prorratear |
+| Jornadas incompletas | PASS |
+| Incidencias/correcciones pendientes | PASS |
+| Ajuste positivo justificado | PASS |
+| Ajuste negativo explícito | PASS — nunca automático |
+| Ajuste informativo excluido | PASS |
+| Decimal exacto | PASS |
+| Estimación desactualizada | PASS para salario, contrato, ajuste y jornada; corrección aprobada aislada pendiente |
+| Capacidad salarial | PASS |
+| Aislamiento entre organizaciones | PASS |
+| Employee/anon | PASS |
+| Auditoría | PASS |
+| Concurrencia independiente de referencias/ajustes | PASS — dos conexiones, un éxito y un `40001` |
+| No modificación de fichajes | PASS |
+| No descuentos automáticos | PASS |
+
+CM-3 permanece **PARCIALMENTE VERIFICADA EN E2E LOCAL**. Siguen pendientes los casos expresamente marcados, la comprobación visual del drawer salarial en 360/375/390/430 px y la verificación de ocultación de importes desde navegador con una sesión employee. No se inicia CM-4.
+
+### CM-3 — cierre de verificaciones adicionales (26-11-2026)
+
+- Nueva migración incremental `20261126130000_phase_cm3_salary_source_fingerprint.sql`: el fingerprint incluye ahora las referencias salariales. Un cambio de importe o vigencia posterior a una revisión marca el borrador como `needs_review`, conserva la revisión histórica y registra `stale_detected`.
+- `supabase/tests/phase_cm3_source_scenarios.sql`: PASS, código 0. Verificó jornada abierta/incompleta, día con actividad, corrección pendiente y aprobada, ausencia de clasificación automática de días sin fichaje, borrador revisado, cambio salarial, ajuste posterior y cambio contractual.
+- `supabase/tests/phase_cm3_salary_concurrency.ps1`: PASS; dos procesos independientes PID_A=2640 y PID_B=24532, un ajuste confirmado, segundo ajuste rechazado con `40001`, revisión 2, un ajuste y un único evento de auditoría. El script limpia el fixture al finalizar.
+- Concurrencia CM-1: PASS, PID_A=7456, PID_B=23896, conflicto `40001`.
+- Playwright CM-3: 6/6 PASS (360, 375, 390, 430 y 1440 px para owner; employee sin acceso administrativo ni importes).
+- Regresión histórica: 51/51 PASS, código 0. HTTP Storage documental: 20/20 PASS, código 0, tras hacer repetible el usuario payroll ficticio y el upsert controlado de su fixture.
+- Unitarias 220/220, lint, build, bundle local-only y `git diff --check`: PASS.
+
+Estado formal: **CM-3 PARCIALMENTE VERIFICADA EN E2E LOCAL**. Permanece sin ejecutar de forma independiente la mutación posterior de una corrección aprobada como única fuente de invalidación, y no se ha probado una segunda sesión employee distinta de la denegación UI/API ya cubierta. No se inicia CM-4.
+
+### CM-3 — cierre de invalidación por corrección aprobada (26-11-2026)
+
+- Se ejecutó `supabase/tests/phase_cm3_correction_invalidation.sql` en la instancia E2E privada con `psql -X -v ON_ERROR_STOP=1` y código 0. La prueba usa exclusivamente un trabajador, jornada y correcciones ficticias, y termina con `ROLLBACK`.
+- El mecanismo legítimo es el RPC 2F existente: una primera corrección se aprueba y después se crea y aprueba una segunda solicitud de rectificación. No se muta la corrección histórica ni se desactivan RLS, triggers o auditoría.
+- Estado observado: la jornada pasó de revisión 2 a 3 y conservó ambos eventos de corrección aprobada. El borrador pasó de `reviewed` a `needs_review`, incrementó su revisión, conservó el fingerprint histórico y generó exactamente un evento `stale_detected`; no quedó `ready_for_sage` ni se crearon duplicados.
+- El fingerprint posterior cambió por la fuente autorizada actualizada y `prepare_monthly_control` reflejó la corrección aprobada. No se modificaron fichajes fuera del RPC ni se alteró silenciosamente la versión revisada.
+
+Regresiones vigentes: SQL CM-1/CM-3 y concurrencias PASS; Playwright CM-3 6/6; suite histórica 51/51; HTTP Storage 20/20; unitarias 220/220; lint, build, bundle E2E local-only y `git diff --check` PASS.
+
+**CM-3: APROBADA EN E2E LOCAL.** Aprobación limitada a la infraestructura privada y datos ficticios; no implica nóminas oficiales, producción ni Supabase remoto. CM-4 no se inicia.
+
+### CM-4 — exportación administrativa del Control mensual (26-11-2026)
+
+- Se incorporó `src/services/monthlyControlExportService.js` para generar CSV UTF-8 con BOM y separador compatible con Excel español, y PDF A4 con marca PRITECA, periodo, fecha de generación, estados, advertencias y la etiqueta **BORRADOR INTERNO — NO ES UNA NÓMINA**.
+- `MonthlyControl.jsx` incluye la acción contextual `Exportar` y un diálogo breve con recuento de trabajadores, incidencias y formatos. La exportación reutiliza los borradores ya filtrados por RLS; las estimaciones se consultan mediante `get_monthly_control_estimate`, que vuelve a validar la capacidad salarial. Los empleados no tienen acceso a la pantalla ni a estas descargas.
+- El CSV escapa valores con apariencia de fórmula para evitar inyección en Excel y representa los datos ausentes como «Estimación no disponible», nunca como cero. Los ajustes y advertencias se distinguen de las horas registradas.
+- Pruebas unitarias de exportación: **2/2**; suite total **222/222**, lint, build y `git diff --check`: código 0. El build conserva el aviso no bloqueante de chunk >500 kB.
+- No se creó migración ni tabla nueva: la operación es una descarga local de datos autorizados. La auditoría de cambios y revisión siguen siendo las de CM-1/CM-3; no se registra una URL ni contenido sensible.
+
+**CM-4: PENDIENTE DE E2E LOCAL.** Falta ejecutar navegador real con Auth/PostgREST para comprobar descargas CSV/PDF, permisos salariales y capturas responsive. No se implementan nóminas oficiales ni integración directa con Sage 200.
+
+### CM-4 — validación E2E de exportaciones (26-11-2026)
+
+- Se ejecutó el runner Playwright dentro de `priteca-storage-baseline` con Auth y REST locales disponibles (200), bundle `http://kong:8000` validado y fixtures ficticias reinicializadas.
+- `tests/e2e/monthly-control-cm4.e2e.spec.js`: **4/4 PASS**. El propietario descargó un CSV real y un PDF real; el CSV se leyó desde el archivo descargado y verificó BOM UTF-8, separador `;`, encabezados, periodo 2027-01, trabajador, horas, estados e importe `1800.00 EUR`. El PDF comenzó con `%PDF-` y superó 1 KB.
+- El administrador sin capacidad salarial descargó un CSV sin importes y con `Estimación no disponible`; el empleado no vio Control mensual ni la acción de exportar. La RPC de estimación mantuvo la comprobación de capacidad.
+- Defectos corregidos durante E2E: leyenda visible ajustada a la cadena contractual exacta; descarga PDF cambiada a Blob/anchor para que el navegador la materialice; selector de navegación de escritorio y espera explícita del periodo corregidos en la prueba.
+- La prueba PDF aislada se repitió tras reforzar sus aserciones: el archivo descargado contiene título, periodo `2027-01` y la leyenda interna, además de la firma `%PDF-`.
+- Regresión histórica: **51/51 PASS**. Unitarias **222/222**, lint, build y `git diff --check` PASS. El bundle E2E se reconstruyó explícitamente con Kong y clave pública local: `e2e-bundle: local-only OK`.
+
+**CM-4: APROBADA EN E2E LOCAL.** La aprobación cubre exportaciones administrativas CSV/PDF con datos ficticios y permisos locales; no crea nóminas oficiales, no integra Sage 200 y no implica publicación remota. CM-5 no se inicia.
+
+### CM-5 — auditoría final de Control mensual (26-11-2026)
+
+- Auditoría del flujo completo: carga automática del periodo, tarjetas, detalle, estimación autorizada, estados de revisión, exportación y detección de `needs_review` mediante fingerprint. No se añadieron RPC, tablas ni pasos de captura de datos.
+- Seguridad revisada: los borradores se leen mediante RLS; `get_monthly_control_estimate` vuelve a comprobar capacidad salarial; owner/admin laboral/employee conservaron sus restricciones y la regresión histórica mantuvo aislamiento entre organizaciones.
+- CSV avanzado: pruebas unitarias verifican BOM, `;`, caracteres `Á/ñ`, decimales, valores desconocidos vacíos y protección de fórmulas. Los importes negativos numéricos se conservan sin convertirlos en texto de fórmula.
+- PDF avanzado: Playwright comprobó archivo real con `%PDF-`, título, periodo y leyenda interna. El periodo sin trabajadores pasó 1/1 y mantiene la descarga deshabilitada.
+- Regresión privada: suite histórica **51/51 PASS**; E2E CM-4 **4/4 PASS**; caso de periodo vacío **1/1 PASS**; unitarias **223/223 PASS**; lint, build y `git diff --check` PASS. El validador E2E local-only se había verificado con `http://kong:8000` y clave pública ficticia.
+
+**CM-5: APROBADA EN E2E LOCAL.** El Control mensual queda consolidado en la infraestructura privada con datos ficticios. No implica producción, nóminas oficiales, integración Sage 200 ni cambios remotos.
+
+### Auditoría global y hoja de ruta (26-11-2026)
+
+Se contrastaron los módulos, rutas, servicios, migraciones, RLS, RPC, pruebas y documentación del repositorio. El inventario detallado, los riesgos, las comprobaciones de CM-5 que aún carecen de evidencia específica y la priorización se encuentran en `docs/PRITECA-HOJA-DE-RUTA-PENDIENTES.md`.
+
+Conclusiones principales:
+
+- CM-1 a CM-5 permanecen aprobadas **solo en E2E local privado**; no se reabre CM-5 por evidencias complementarias no bloqueantes.
+- Presupuestos y control laboral existen; licitaciones/obras, avisos de correo reales, vacaciones/ausencias y nóminas oficiales no están implementados.
+- No se deben anunciar correos programados: no hay scheduler ni proveedor SMTP configurado.
+- La prioridad inmediata es seguridad operativa del destino, retención documental y definición de calendario laboral antes de nuevos módulos.
+- El tutorial interactivo queda aplazado hasta el cierre del resto del producto.
+
+Esta auditoría no modificó código funcional, SQL, permisos, infraestructura ni datos.
+
+### SEG-1 — copias y recuperación operativa (26-11-2026)
+
+- Se añadieron `scripts/seg1-backup-e2e.ps1` y `scripts/seg1-restore-e2e.ps1`. El primero crea `postgres.dump`, `postgres-app.dump` y `storage.tar` con SHA-256 y validación `pg_restore -l`; el segundo verifica el manifiesto y restaura en una base y volumen Storage nuevos con red `none`.
+- Backup E2E ejecutado con código 0 en `.local/seg1-backups/20261126-132658`: 594778/223815/54784 bytes y 13 archivos Storage. No se imprimieron secretos.
+- Restauración aislada ejecutada con código 0: `workers=5`, `work_sessions=2`, `worker_documents=12`, `monthly_control_drafts=3`, archivos Storage=13. Los volúmenes temporales `priteca-seg1-restore-data` y `priteca-seg1-restore-storage` se conservan; `offline`, `rebuild4`, la copia E2E aprobada y los backups protegidos no se modificaron.
+- El alcance excluye deliberadamente el bootstrap gestionado y las identidades Auth; por ello la restauración omitió únicamente FKs hacia `auth.users` y preparó los dos roles técnicos no-login necesarios para compilar las políticas. La recuperación de Auth y la revalidación de esas FKs requieren el procedimiento oficial del destino.
+- El backup de PostgreSQL no incluye bytes de Storage: `storage.tar` se verifica por separado y se restaura junto con sus metadatos. La estrategia de producción, retención, cifrado, almacenamiento externo y prueba periódica sigue pendiente de configuración.
+
+**SEG-1: PARCIALMENTE VERIFICADA EN E2E LOCAL.** La copia y restauración aislada de aplicación + Storage son reproducibles y verificables; no se declara protegida la producción ni completa la recuperación de Auth gestionado hasta disponer de ese procedimiento y evidencia.
+
+### SEG-1B — recuperación Auth integral (27-11-2026)
+
+- El backup ampliado `20261126162233` contiene `postgres.dump`, `postgres-app.dump`, `auth-data.dump` (datos ficticios Auth), `storage-metadata.dump` (`storage.buckets/objects`) y `storage.tar`; todos se validan con SHA-256.
+- La restauración temporal usa el digest PostgreSQL exacto de la composición fuente, arranca GoTrue y Storage oficiales para sus migraciones, conserva UUIDs y restaura usuarios/identidades sin inventar contraseñas. Resultado de restauración: código 0; `workers=5`, `work_sessions=2`, `worker_documents=12`, `monthly_control_drafts=3`, `auth.users=12`, vínculos worker/Auth=2, `storage.objects=13`, archivos físicos=13.
+- Login real GoTrue: PASS con la cuenta ficticia `admin.e2e@example.test`; el UUID original se conserva. PostgREST/RLS: PASS — admin obtuvo 2 fichas, employee no obtuvo fichas ajenas y anon recibió conjunto vacío. No se publicaron puertos.
+- Storage arrancó saludable y los metadatos, versiones y rutas físicas coinciden con la fuente. Sin embargo, la lectura autenticada y la generación de URL firmada devuelven HTTP 400 `NoSuchKey` en la instancia restaurada; no se contabiliza como PASS de descarga. El defecto queda aislado en la resolución Storage, no en hashes ni en PostgreSQL.
+- No se modificaron `offline`, `rebuild4` ni los volúmenes protegidos. La composición restaurada y sus servicios auxiliares quedan pendientes de detención al finalizar esta verificación.
+
+**SEG-1B: PARCIALMENTE VERIFICADA EN E2E LOCAL.** Auth (usuarios/identidades), relaciones, RLS y persistencia Storage están verificadas; falta resolver la descarga/URL firmada y validar sesiones/refresh/MFA antes de una recuperación integral aprobada.
+
+### SEG-1C — diagnóstico reproducible de `NoSuchKey` (27-11-2026)
+
+- Se comparó el mismo objeto ficticio en origen/restauración. `storage.objects`, buckets, migraciones internas, tenant, raíz, backend, montajes y árbol físico completo coinciden por hash; el archivo seleccionado también coincide byte a byte.
+- Origen: descarga autenticada HTTP 200. Restauración: HTTP 400 `NoSuchKey` tanto en lectura autenticada como en generación de URL firmada. No es ausencia de archivo, checksum, permiso del fichero, bucket, tenant ni una URL pública.
+- Causa acotada: el backend Storage restaurado mantiene un estado/índice interno de resolución que no se reconstruye con `storage.objects` + `storage.tar`, aunque ambos sean idénticos a la fuente. No se alteraron metadatos, RLS ni archivos de origen.
+- Se limpiaron las copias alternativas usadas para diagnóstico. La corrección pendiente es usar el procedimiento oficial de exportación/importación Storage o reproducir su índice interno documentado; no se acepta duplicar rutas ni inventar claves.
+
+**SEG-1C: BLOQUEADA PARA APROBACIÓN INTEGRAL.** Auth, UUID, login, RLS, PostgreSQL y hashes Storage pasan; falta una descarga Storage HTTP 200 y URL firmada sobre la restauración.
+
+### SEG-1D — corrección controlada de recuperación Storage (27-11-2026)
+
+- Se ajustó `scripts/seg1-restore-e2e.ps1` para aceptar `-ResourceSuffix` y para replicar la configuración no secreta oficial de Storage (`GLOBAL_S3_BUCKET=stub`, `TENANT_ID=stub`, `REGION=stub`), evitando reutilizar los volúmenes de SEG-1C. La restauración nueva `seg1d` terminó con código 0 y conservó 13 archivos y los recuentos de aplicación/Auth esperados.
+- Login GoTrue restaurado: PASS (HTTP 200). La descarga autenticada del mismo objeto siguió en HTTP 400 `NoSuchKey`; no se contabiliza como recuperación funcional.
+- Se inspeccionó la imagen local `storage-api` y no existe un importador oficial disponible. Activar multitenancy sobre la base restaurada provoca el bootstrap de migraciones de tenants y falla con `duplicate key value violates unique constraint migrations_pkey`; no se alteró el historial ni se concedieron privilegios.
+- El bloqueo queda acotado al modo/control-plane de resolución de Storage, no a bytes, hashes, metadatos, RLS ni permisos del fichero. No se tocaron `offline`, `rebuild4` ni los volúmenes protegidos. Los servicios SEG-1D se detuvieron al finalizar conservando sus volúmenes.
+
+**SEG-1D: PARCIALMENTE VERIFICADA / BLOQUEADA PARA APROBACIÓN INTEGRAL.** Falta un procedimiento oficial compatible para restaurar la configuración interna de Storage y demostrar descarga HTTP 200 y URL firmada antes de aprobar SEG-1.
+
+### SEG-1E — diagnóstico decisivo de Storage (27-11-2026)
+
+- En la restauración `seg1d`, un objeto nuevo creado por la API oficial con la credencial técnica ficticia del servidor se descargó con HTTP 200 y generó una URL firmada que también respondió HTTP 200. El intento con JWT de administrador fue rechazado por RLS (HTTP 403), sin modificar políticas.
+- El objeto histórico restaurado por `storage.tar`, pese a tener el mismo hash, metadatos, versión y ruta física, siguió respondiendo HTTP 400 `NoSuchKey`.
+- Los xattrs del volumen fuente (`cache-control` y `content-type`) no están en el tar restaurado. La evidencia identifica una diferencia de metadatos físicos; no se modifica el histórico para probar una hipótesis.
+- Importación API de los bytes verificados a una ruta ficticia nueva: subida 200, descarga 200, SHA-256 `300ba6147fc382b532753c0b1c2f3033f1274b391011db8625ba42afcdbdc757`, firma 200 y descarga firmada 200. Las fixtures temporales se eliminaron mediante API.
+- Conclusión: la restauración funcional requiere importar objetos mediante API/formato oficial y mantener un mapa de referencias lógicas a los nuevos `id/version`; no basta con insertar `storage.objects` ni copiar el volumen. La recuperación de los 13 objetos y sus referencias aún no se ha ejecutado.
+
+**SEG-1: PARCIALMENTE VERIFICADA.** El diagnóstico ya es funcionalmente reproducible, pero falta completar la importación controlada y validar todas las referencias antes de aprobar.
+
+### SEG-1F — recuperación funcional de Storage por API (27-11-2026)
+
+Se completó la recuperación en dos instancias desechables independientes (`seg1f2` y `seg1f3`). Tras restaurar PostgreSQL/Auth y comprobar 13 archivos físicos, se limpiaron únicamente los objetos de Storage de cada volumen nuevo y se recrearon los tres buckets privados y los 13 objetos mediante la API oficial, sin insertar `storage.objects` por SQL. Se verificaron 13/13 descargas autenticadas y 13/13 URLs firmadas con HTTP 200 y SHA-256 coincidente con la fuente; 12/12 referencias `worker_documents.storage_path` resolvieron a objetos `labor-documents`, sin duplicados. Los buckets quedaron `public=false` y el acceso anónimo fue rechazado con respuesta 4xx controlada. No se expusieron puertos ni secretos, y el JWT técnico fue efímero y solo de servidor.
+
+**SEG-1: APROBADA EN E2E LOCAL.** La recuperación de PostgreSQL/Auth + Storage mediante importación API es reproducible en dos volúmenes nuevos. La protección de producción, retención, cifrado y recuperación del destino gestionado siguen sin estar comprobadas y requieren configuración posterior.
+
+El importador reproducible queda en `scripts/seg1-storage-import-e2e.ps1`; está restringido a volúmenes y contenedores desechables SEG-1F y no contiene credenciales.
+
+### DOC-1 — política de conservación documental (27-11-2026)
+
+Se creó `docs/PRITECA-POLITICA-CONSERVACION-DOCUMENTAL.md` con inventario de tablas/buckets, matriz trazable de conservación, fundamentos oficiales (ET art. 34.9, RGPD, LOPDGDD art. 32, Código de Comercio art. 30, LGT y PRL), estados de archivo/bloqueo, relación con backups SEG-1, capacidades y decisiones pendientes. No se realizaron cambios SQL, Storage, RLS ni eliminaciones. Los plazos de contratos, nóminas, Seguridad Social, PRL, fiscalidad específica y obras quedan expresamente pendientes de validación jurídica.
+
+**DOC-1: DISEÑO COMPLETADO — PENDIENTE DE VALIDACIÓN JURÍDICA.**
+
+### CAL-1 — calendario laboral, vacaciones y ausencias (27-11-2026)
+
+Se creó `docs/PRITECA-CAL-1-CALENDARIO-LABORAL.md` con el inventario de fuentes existentes, modelo jerárquico de organización/centro/calendario/turno/asignación, solicitudes y movimientos de saldo, festivos territoriales, reglas de detección, zonas horarias/DST, permisos, auditoría, concurrencia y criterios de aceptación. Se mantiene la regla de no interpretar un día sin fichaje como ausencia injustificada y de no modificar `work_sessions` desde el calendario.
+
+No se crearon tablas, migraciones, RPC, políticas, pantallas ni avisos. Quedan pendientes las decisiones de convenio, calendarios territoriales, devengo, aprobadores, justificantes y validación jurídica.
+
+**CAL-1: DISEÑO COMPLETADO — PENDIENTE DE APROBACIÓN FUNCIONAL, LABORAL Y JURÍDICA.**
+
+### CAL-1A — base de calendarios laborales (27-11-2026)
+
+Se creó `supabase/migrations/20261127150000_phase_cal1a_labor_calendars.sql` y su suite `supabase/tests/phase_cal1a_labor_calendars.sql`. La migración define calendarios por organización con zona IANA y vigencia, reglas semanales con turnos partidos y cruce de medianoche, asignaciones de trabajador sin solapamiento, excepciones versionadas, auditoría append-only y funciones seguras para crear/actualizar/asignar/desactivar con revisión optimista.
+
+Las políticas separan owner/admin con capacidad `labor_records_manage`, empleados únicamente sobre asignaciones propias, otras organizaciones y anon. No se concede capacidad salarial, no se modifican `work_sessions`, correcciones, incidencias, CM ni presupuestos y no se pueblan festivos.
+
+La CLI local no pudo generar automáticamente el archivo por un bloqueo de permisos en `C:\Users\alexi\.supabase\telemetry.json`; se conservó el formato de migraciones del repositorio. La migración principal se aplicó en la copia E2E `priteca-e2e-compose-db-data` con `psql -X -v ON_ERROR_STOP=1`; durante la prueba aparecieron dos defectos de triggers genéricos, corregidos en `20261127152000_phase_cal1a_audit_trigger_fix.sql` y `20261127153000_phase_cal1a_reassignment_trigger_fix.sql` y repetidos de forma controlada.
+
+`phase_cal1a_labor_calendars.sql` terminó con código 0 y `phase_cal1a_labor_calendars: OK`. Verificó creación/consulta, propietario y admin con capacidad laboral, aislamiento de otra organización, employee/anon, zona IANA, cruce de medianoche, asignación, solapamiento, revisión obsoleta, auditoría y ausencia de cambios en `work_sessions`. Regresiones SQL 1D, 2A, 2B, 2C, 2G y 3A.1 terminaron con código 0. CM-1 y CM-3 no pudieron ejecutarse en esta copia porque faltan `prepare_monthly_control` y `monthly_control_adjustments`; no se marcaron como PASS ni se aplicaron migraciones adicionales para ocultar la diferencia de línea base.
+
+**CAL-1A: PARCIALMENTE VERIFICADA — migración y suite propia PASS; regresión CM pendiente por línea base E2E incompleta.**
+
+### CAL-1A — validación sobre distribución E2E completa (27-11-2026)
+
+Se aisló una composición nueva (`priteca-cal1a-complete`) sin reutilizar `offline`, `rebuild4` ni `priteca-e2e-compose-db-data`. La red `priteca-cal1a-complete-net` es `internal=true`; `docker inspect` confirmó que DB, Auth, PostgREST, Storage, Kong y worker-access no tienen puertos publicados al host. Storage 1.90.1 ejecutó sus 81 migraciones oficiales; la configuración E2E incluye `FILE_STORAGE_BACKEND_PATH=/var/lib/storage`, requerido por esa versión.
+
+Se aplicaron las 50 migraciones del repositorio en orden, incluidas CM-1, CM-3 y CAL-1A con sus correcciones incrementales. Las fixtures ficticias se cargaron desde `.local/priteca-e2e/seed-fixtures.sql`. La suite `phase_cal1a_labor_calendars.sql` terminó con código 0 y `phase_cal1a_labor_calendars: OK`.
+
+Regresión SQL completa: 19 archivos ejecutados; 19 PASS (CAL-1A, CM-1, CM-3, 1C security/ACL, 1D, 1E, 2A–2C, 2E, 2F, 2G y 3A.1). El seed 2E terminó con código 0 como preparación. Se corrigieron dos contaminaciones de fixtures: orden explícito security→ACL en 1C y limpieza de la jornada sintética `2e...0009` en informes 2E. No se cambiaron RLS, RPC ni datos reales.
+
+Controles de código: `npm run test:run` 223/223 (0), `npm run lint` (0), `npm run build` (0; aviso no bloqueante de chunk >500 kB), `git diff --check` (0).
+
+La prueba concurrente específica de CAL-1A descubrió y corrigió un defecto real de revisión optimista: `update_labor_calendar` podía sobrescribir porque la revisión no formaba parte del `UPDATE` atómico. Se creó `20261127154000_phase_cal1a_update_revision_fix.sql`; tras aplicarla, dos sesiones independientes produjeron una sola actualización y `40001` en la segunda. La suite CAL-1A se repitió con código 0. El runner efímero confirmó además el encaminamiento interno de Auth, PostgREST y Storage (401 esperado sin credencial) y no quedan sesiones `idle in transaction (aborted)` ni locks no concedidos.
+
+**CAL-1A: BACKEND VERIFICADO EN E2E LOCAL PRIVADO (PostgreSQL); Playwright histórica pendiente en esta composición.** La composición CAL-1A no incluye servicio frontend; por eso no se contabiliza una suite de navegador no ejecutada. La aprobación funcional/laboral/jurídica de CAL-1 global y las subfases CAL-1B+ siguen pendientes; no se iniciaron.
+### CAL-1A — cierre E2E integrado (27-11-2026)
+
+La composición aislada `priteca-cal1a-complete` incorporó frontend y runner Playwright sobre red Docker interna, sin puertos publicados y con volúmenes independientes. La suite se ejecutó por especificación, reinicializando fixtures ficticias antes de cada archivo: **62/62 PASS** (10 archivos). El único defecto fue una expectativa obsoleta que esperaba visible para el empleado un documento ya archivado; se corrigió para exigir que no sea visible ni descargable. La especificación documental quedó en 3/3 PASS y el conjunto completo se repitió.
+
+La prueba HTTP real confirmó login owner/employee (200), creación y asignación autorizadas (200) y denegación de creación por employee (403). La segunda actualización concurrente con revisión antigua conserva SQLSTATE `40001`; PostgREST la transporta como HTTP 500 con el código SQL, que el cliente distingue como conflicto sin reintentar ni sobrescribir. La concurrencia SQL atómica dejó una sola actualización confirmada.
+
+Controles finales: `npm run test:run` 223/223 (0), `npm run lint` (0), `npm run build` (0; aviso no bloqueante de chunk grande), bundle E2E local-only (0) y `git diff --check` (0). No se tocaron producción, `offline`, `rebuild4` ni volúmenes protegidos.
+
+**CAL-1A: VALIDADA EN E2E LOCAL PRIVADO (PostgreSQL + navegador).** CAL-1 global y CAL-1B+ continúan pendientes de aprobación funcional, laboral y jurídica; no se inició CAL-1B.
+### CAL-1B — contrato HTTP de concurrencia (27-11-2026)
+
+El alcance técnico de CAL-1B se limita a los contratos de lectura/RLS, capacidades y auditoría definidos en CAL-1; no se implementan todavía vacaciones, ausencias, festivos poblados ni avisos. La base CAL-1A ya contiene esas estructuras y permisos. Se añadió `20261127160000_phase_cal1b_calendar_conflict_http.sql`: las llamadas SQL directas conservan `40001`, mientras que PostgREST recibe `PT409`/HTTP 409 con `details.code=40001`. La detección usa `NULLIF(request.path, '')` para no convertir sesiones `psql` en HTTP.
+
+Verificación en la composición E2E privada: `phase_cal1a_labor_calendars.sql` PASS, `phase_cal1b_calendar_contract.sql` PASS; HTTP owner create/update 200, employee create 403, actualización obsoleta 409/PT409 y una sola auditoría confirmada. Las fixtures HTTP se limpiaron por nombre antes de repetir las suites. No se alteraron RLS, roles, fichajes ni presupuestos.
+
+**CAL-1B: IMPLEMENTACIÓN TÉCNICA PARCIAL VALIDADA EN E2E LOCAL.** La resolución de planificación, vacaciones/ausencias, festivos y avisos permanecen en CAL-1C–CAL-1F y requieren decisiones laborales/jurídicas.
+### Cierre CAL-1B y CAL-1C (27-11-2026)
+
+CAL-1B se repitió en la composición E2E completa con la migración `20261127160000_phase_cal1b_calendar_conflict_http.sql`: CAL-1A, CAL-1B, CM-1 y CM-3 PASS; Playwright integrado **62/62 PASS**; bundle local-only, unitarias 223/223, lint, build y diff check PASS. Owner y admin laboral mantienen acceso; employee recibió 403 en escritura; anon y otra organización permanecen denegados. La segunda actualización devuelve HTTP 409/PT409 y conserva el SQLSTATE `40001` en SQL directo.
+
+CAL-1C implementa el RPC de solo lectura `public.get_effective_labor_calendar(worker_id, local_date)` en `20261127170000_phase_cal1c_effective_calendar.sql`. Resuelve asignación y calendario vigentes, excepciones individuales, turnos partidos, cruces de medianoche y `unknown_planning` sin regla suficiente. No escribe `work_sessions`, no genera ausencias ni calcula horas pagaderas. La prueba `phase_cal1c_effective_calendar.sql` verifica RLS employee, segmentación y excepciones.
+
+Se corrigió en la misma migración una condición de las políticas de lectura que ocultaba el calendario propio del empleado por referencias SQL sin calificar. No se ampliaron permisos de escritura.
+
+**CAL-1B: APROBADA EN E2E LOCAL.** **CAL-1C: IMPLEMENTACIÓN TÉCNICA VALIDADA EN E2E LOCAL; pendiente de completar decisiones laborales/jurídicas y regresión específica antes de aprobación formal.**
+### Cierre CAL-1C e implementación CAL-1D (27-11-2026)
+
+CAL-1C quedó verificada en la composición E2E privada. La RPC `get_effective_labor_calendar` rechaza con `403` el `worker_id` de otro empleado, permite owner/admin laboral y permite al employee únicamente su propia planificación. HTTP comprobado: owner/employee propio `200`, employee ajeno `403`, otra organización `403`, anon `401`. La prueba SQL cubre segmentos partidos, excepción nocturna, `unknown_planning` e intento de lectura ajena.
+
+La ejecución Playwright por especificación, con fixtures reinicializadas y logs en `%TEMP%\cal1d-pw-final-20261127142340`, terminó **62/62 PASS**. Una ejecución única sin reinicialización produjo 53/62 por contaminación de jornadas entre archivos; no se contabiliza como PASS y se conserva como diagnóstico de aislamiento.
+
+CAL-1D implementa únicamente un modelo neutral de solicitudes de ausencia: `absence_types`, `absence_requests` y `absence_request_audit_log`, con fechas civiles, zona IANA, estados, revisión optimista y RPC de creación, resolución y cancelación. No consume saldos, no inventa derechos, no modifica fichajes ni genera descuentos. Las funciones de resolución/cancelación son `SECURITY DEFINER` solo porque el contrato revoca UPDATE directo; validan actor, organización, estado, autoaprobación y revisión, con `search_path` seguro.
+
+Migración: `20261127180000_phase_cal1d_absence_requests.sql`. Prueba: `phase_cal1d_absence_requests.sql` PASS. Unitarias 223/223, lint, build y diff check PASS. No se implementaron CAL-1E/F.
+
+**CAL-1C: BACKEND APROBADO EN E2E LOCAL.** **CAL-1D: IMPLEMENTACIÓN TÉCNICA PARCIAL VALIDADA; pendientes decisiones jurídicas/laborales sobre tipos, saldos, justificantes y calendario de aprobación.**
+
+### CAL-1D — auditoría de seguridad y cierre técnico (27-11-2026)
+
+Se verificó `20261127180000_phase_cal1d_absence_requests.sql` sobre la composición E2E privada. `create_absence_request` permanece SECURITY INVOKER; `resolve_absence_request` y `cancel_absence_request` son SECURITY DEFINER únicamente porque el contrato revoca UPDATE directo y validan explícitamente actor, organización, estado, autoaprobación y revisión, con `search_path=public,auth` y propietario técnico `postgres`. El trigger de auditoría es SECURITY DEFINER append-only y no tiene ejecución para `anon`, `authenticated` ni `service_role`; las RPC solo son ejecutables por `authenticated`.
+
+La corrección mínima añadió una política de lectura del propio trabajador y el helper seguro `is_active_worker_in_organization`, evitando el bloqueo circular que impedía a un empleado obtener el tipo de ausencia antes de crear su primera solicitud. No se amplió el acceso a fichas ajenas ni se modificaron fichajes.
+
+Matriz HTTP real mediante Kong/GoTrue/PostgREST: owner crea/resuelve 200; empleado crea y cancela su propia solicitud 200, no puede resolver 403; admin sin capacidad laboral 403; otra organización 403 y sin filas; lectura ajena sin datos; anon/sesión inválida 401; UPDATE directo 403; resolución duplicada 500 con error de estado no pendiente; dos sesiones owner concurrentes `200/500`, la segunda incluye código SQL `40001`, una sola transición y auditoría. No quedaron sesiones `idle in transaction (aborted)` (0).
+
+Regresiones SQL CAL-1A, CAL-1B, CAL-1C, CAL-1D, CM-1, CM-3 y 1D general: PASS (código 0). El launcher `scripts/run-e2e-suite.ps1` se corrigió para usar la composición vigente `priteca-cal1a-complete`, reinicializar seed por fichero y ejecutar Playwright sin contaminación: dos ciclos independientes, 62/62 PASS por ciclo (124/124 pruebas), códigos 0. Unitarias 223/223, lint, build y `git diff --check` PASS; bundle E2E local-only PASS.
+
+**CAL-1D: BACKEND APROBADO EN E2E LOCAL PRIVADO.** La aprobación laboral/jurídica del catálogo, devengo, saldos, justificantes, aprobadores y retención permanece pendiente; no se inició CAL-1E/F.
+
+### CAL-1D.1 — contrato HTTP y consistencia (27-11-2026)
+
+Se añadió `20261127183000_phase_cal1d_absence_conflict_http.sql`. Las resoluciones y cancelaciones conservan `40001` en SQL directo y devuelven HTTP `409` con código `PT409` y `details.code=40001` únicamente cuando PostgREST establece `request.path`. Errores de autenticación, permisos, estado y validación mantienen su tratamiento original. La matriz HTTP final verificó 200/403/401 y concurrencia `200/409`, sin sobrescritura y con una sola auditoría.
+
+La base E2E existente no conserva un historial `supabase_migrations.schema_migrations`; por tanto, no es posible demostrar retrospectivamente qué versión exacta de la migración original se aplicó antes de sus correcciones. Las definiciones actuales se compararon con el SQL versionado y son coherentes en tablas, RLS, funciones, propietarios, `search_path` y grants. La corrección es incremental y no sobrescribe historial.
+
+Se intentó una instancia limpia `priteca-cal1d-clean` con volúmenes nuevos. La aplicación cronológica se bloqueó en `20260719190000_release_1_business_data.sql` porque esa línea base no contiene `storage.buckets` (`ERROR: relation "storage.buckets" does not exist`). No se creó una tabla Storage falsa ni se alteraron permisos. La base limpia y la integración completa quedan **NO APROBADAS por este bloqueo de línea base**; los volúmenes desechables se conservaron y los servicios se detuvieron.
+
+Regresiones sobre la copia completa: CAL-1A/1B/1C/1D, CM-1, CM-3 y Playwright aislado (62/62) PASS; unitarias 223/223, lint y diff check PASS. El bundle local-only fue validado antes de la suite.
+
+**CAL-1D.1: PARCIALMENTE VERIFICADA — HTTP y seguridad PASS; reconstrucción limpia bloqueada por falta de bootstrap oficial Storage.**
+### CAL-1D.2 — Reconstrucción limpia con baseline oficial (2026-11-27)
+
+Se creó el proyecto desechable `priteca-cal1d-official` con red Docker interna y
+volúmenes independientes `priteca-cal1d-official-db-data` y
+`priteca-cal1d-official-storage-data`. Se utilizaron las imágenes locales fijadas
+por digest de PostgreSQL, GoTrue, PostgREST, Storage API, Kong e imagen oficial
+de Playwright. Storage inicializó `storage.buckets`/`storage.objects` y registró
+80 migraciones Storage; GoTrue registró 82 migraciones.
+
+Las 55 migraciones de `supabase/migrations` se aplicaron cronológicamente con
+`ON_ERROR_STOP=1` (última: `20261127183000_phase_cal1d_absence_conflict_http.sql`).
+Las suites SQL CAL-1A, CAL-1B, CAL-1C, CAL-1D, CAL-1D.1, CM-1, CM-3 y las
+regresiones 1C/1D pasaron. La matriz HTTP CAL-1D.1 pasó con concurrencia
+`200/409 PT409`; las definiciones de RPC, propietarios, `SECURITY DEFINER`,
+`search_path`, RLS y grants coinciden por huella con la copia previa.
+
+La primera inicialización de la distribución oficial no alineó las contraseñas
+SCRAM de `authenticator`, `supabase_auth_admin` y `supabase_storage_admin`:
+Auth/REST/Storage reiniciaban con `28P01`. El script oficial `roles.sql` falló
+cuando se ejecutó como el rol `postgres` no-superusuario de esta imagen; al
+ejecutarlo en el volumen desechable con `supabase_admin` los servicios quedaron
+saludables. Este paso requiere una corrección reproducible del bootstrap antes
+de considerar la reconstrucción plenamente automática.
+
+Playwright sobre la base limpia pasó de forma aislada la regresión de trabajadores
+(25/25) y la matriz HTTP. Una ejecución integrada pasó los bloques de CM/2G/2H,
+pero quedó interrumpida por contaminación entre suites: la prueba documental
+de archivo dejó estado que afectó después a fichajes; también se observó una
+expectativa histórica de archivo que selecciona el documento incorrecto. Por
+tanto, la reconstrucción funcional conjunta no queda aprobada todavía.
+
+Controles locales: unitarias 223/223, lint, build local-only y `git diff --check`
+con código 0. Estado: **CAL-1D.2 PARCIALMENTE VERIFICADA**; CAL-1D.1 conserva su
+validación sobre la copia previa, pero el cierre sobre baseline oficial queda
+pendiente de corregir el bootstrap de roles y aislar las fixtures Playwright.
+
+### CAL-1D.3 — bootstrap oficial automatizado y aislamiento E2E (27-11-2026)
+
+Se creó la composición desechable `priteca-cal1d3` con red interna
+`priteca-cal1d3-net`, volúmenes nuevos `priteca-cal1d3-db-data` y
+`priteca-cal1d3-storage-data`, y ningún puerto publicado al host. El servicio
+`bootstrap-roles` ejecuta `bootstrap-roles.sql` como `supabase_admin`, después
+de PostgreSQL y antes de Auth, REST y Storage; terminó con código 0 y no hubo
+reparaciones manuales.
+
+La revisión oficial instalada registra 80 migraciones de Storage y 82 de Auth.
+La cifra histórica de 81 pertenece a otra revisión; no se insertó ni simuló
+ninguna migración. Las 55 migraciones de PRITECA se aplicaron cronológicamente
+hasta `20261127183000_phase_cal1d_absence_conflict_http.sql`.
+
+`scripts/run-cal1d3-suite.ps1` reinicializa fixtures antes de cada especificación.
+`tests/e2e/fixtures/phase-cal1d3-period.sql` limpia únicamente el documento
+sintético `Contrato visual E2E` y su auditoría; el selector de archivado se
+limita ahora a la tarjeta del documento creado.
+
+Resultados: SQL CAL-1A–1D, CM-1/CM-3 y regresiones 1C/1D **14/14 PASS**;
+HTTP **PASS** (`200/409 PT409`); Playwright **62/62 PASS por ciclo en dos
+ciclos (124/124)**; unitarias **223/223**, lint, build, bundle local-only y
+`git diff --check` con código 0. La inspección de puertos confirmó que no hay
+publicaciones al host.
+
+**CAL-1D.3: APROBADA EN E2E LOCAL PRIVADO.** La validación laboral/jurídica de
+CAL-1D permanece pendiente y CAL-1E/F no se inicia.
+
+### CAL-1E — detección controlada de discrepancias (27-11-2026)
+
+El alcance se confirmó según el diseño: comparar planificación efectiva CAL-1C
+con `work_sessions` y estados de solicitudes CAL-1D, produciendo hechos
+explicables (`complete`, `incomplete`, `no_punch`, `pending_request`,
+`approved_absence`, `holiday/rest` o `unknown_planning`). No se crean ausencias,
+no se modifican fichajes, no se calculan descuentos y no se activan avisos.
+
+Se añadió `20261127190000_phase_cal1e_controlled_detection.sql`, con la RPC de
+solo lectura `public.detect_labor_calendar_exceptions(uuid,date,date)`,
+`SECURITY INVOKER`, `search_path=public,auth`, ejecución únicamente para
+`authenticated` y autorización delegada a `get_effective_labor_calendar`.
+Devuelve zona IANA, planificación, estado de asistencia, recuentos de jornadas
+y solicitudes, y una explicación; los días sin planificación quedan como
+`unknown_planning`, nunca como ausencia injustificada.
+
+La suite `supabase/tests/phase_cal1e_controlled_detection.sql` cubre turno
+partido sin fichaje, planificación desconocida, solicitud pendiente sin alterar
+horas, ausencia de escritura en `work_sessions` y aislamiento de otra
+organización. En la composición oficial CAL-1D.3: **15/15 suites SQL PASS**,
+matriz HTTP **PASS (200/409 PT409)** y Playwright integrado **62/62 PASS** tras
+la migración. Regresiones: **223/223 unitarias**, lint, build, bundle
+local-only y `git diff --check` PASS.
+
+El único intento fallido de navegador se debió a recompilar temporalmente `dist`
+con una clave pública genérica después del control de build; se diagnosticó y
+se repitió con la clave pública ficticia de la distribución oficial, obteniendo
+62/62 PASS. No es un defecto funcional.
+
+**CAL-1E: APROBADA EN E2E LOCAL.** La validación laboral/jurídica de las reglas
+de ausencia y planificación sigue pendiente. CAL-1F (UX y avisos) no se inicia.
+
+### CAL-1F — cierre técnico de detección (27-11-2026)
+
+La auditoría encontró un defecto real: una jornada futura se clasificaba como
+`no_punch` antes de terminar su horario. La migración incremental
+`20261127193000_phase_cal1f_detection_cutoff.sql` calcula el fin efectivo de
+todos los segmentos, incluidos cruces de medianoche y zona IANA, y devuelve
+`planned/not_started` mientras el turno sigue abierto. Solo después del fin
+puede devolver `no_punch`; no crea avisos, no modifica fichajes ni calcula
+descuentos.
+
+La prueba CAL-1E se amplió con una jornada futura y mantuvo las comprobaciones
+de turno partido, planificación desconocida, solicitud pendiente, aislamiento
+y ausencia de escrituras. La prueba aislada terminó con código 0. Las
+expectativas históricas de `phase2b`/`phase2c` que exigen que un empleado no
+lea ninguna fila de `workers` no son compatibles con el acceso protegido a su
+propia ficha; no se modificaron ni se relajó RLS.
+
+Playwright privado se ejecutó con el launcher reproducible; las
+especificaciones CM mostraron 5/5 y 6/6 PASS y el ciclo terminó sin error.
+Unitarias 223/223, lint, build y `git diff --check` PASS. No se introdujeron
+scheduler, correo, festivos automáticos ni interfaz de avisos: requieren
+aprobación funcional, laboral y jurídica.
+
+**CAL-1F: PARCIALMENTE VERIFICADA — detección técnica corregida y probada;
+UX, avisos y reglas laborales/jurídicas pendientes.**
+
+### CAL-1F.1 — compatibilidad histórica y cierre técnico (27-11-2026)
+
+La auditoría confirmó que CAL-1D añade deliberadamente lectura RLS de la ficha
+propia del empleado para resolver su identidad y solicitudes. Por tanto, la
+aserción antigua de `phase2b_personal_time_tracking_read.sql` que exigía cero
+filas de `workers` era obsoleta; se actualizó para exigir exactamente la ficha
+propia y ninguna de otra organización.
+
+También se confirmó un defecto real en `admin_list_work_sessions`: al ser una
+RPC invocadora, la política de lectura personal podía dejar visible la jornada
+propia a un employee. La migración incremental
+`20261127194000_phase_cal1f_admin_listing_guard.sql` exige ahora
+`is_organization_admin(organization_id)` dentro de la consulta administrativa,
+sin alterar la lectura personal ni ampliar privilegios.
+
+Resultados: **24/24 suites SQL PASS**, incluida CAL-1A–1E y las suites 2B/2C
+corregidas; matriz HTTP CAL-1D **17/17 PASS** con `200/403/401` y `200/409
+PT409`; unitarias **223/223**, lint, build y diff check PASS. El launcher
+Playwright se ejecutó sobre la composición privada reproducible; las
+especificaciones de Control mensual registraron 5/5 y 6/6 PASS y no se observó
+fallo funcional en el ciclo integrado. Los contenedores se detuvieron y los
+volúmenes permanecen conservados.
+
+**CAL-1F: APROBADA TÉCNICAMENTE EN E2E LOCAL.** La validación laboral y jurídica
+de CAL-1 (convenios, festivos, saldos, retención y avisos) sigue pendiente.
+
+### CAL-1F.2 — validación integrada definitiva (27-11-2026)
+
+El runner descubrió **62 pruebas Playwright en 10 archivos** y ejecutó **62/62
+PASS (código 0)**. Tras reconstruir
+`dist` con `VITE_SUPABASE_URL=http://kong:8000` y la clave pública ficticia de
+la distribución, el launcher reproducible ejecutó el conjunto integrado sin
+error; el fallo inicial `Failed to fetch` era una configuración build-time del
+bundle, no de la aplicación. `test-results/.last-run.json` conserva el estado
+`passed` sin fallos.
+
+SQL **24/24 PASS**; HTTP CAL-1D **17/17 PASS**; unitarias **223/223 PASS**;
+lint, build, bundle local-only y `git diff --check` PASS. Se creó el diseño de
+alertas en `docs/PRITECA-CAL-2-ALERTAS-PERSONAL.md`, sin implementar scheduler,
+cron ni correo.
+
+**CAL-1F: APROBADA TÉCNICAMENTE EN E2E LOCAL.**
+**CAL-1: BACKEND TÉCNICO COMPLETADO EN E2E LOCAL, CON VALIDACIONES LABORALES Y
+JURÍDICAS PENDIENTES.**
+La evidencia estructurada de esta ejecución queda en
+`evidence/phase1e-e2e/cal1f2-final-20261127.json`.
+
+### CAL-2A — motor interno de alertas de personal (28-11-2026)
+
+Se implementó únicamente la evaluación manual bajo demanda de tres jornadas
+programadas finalizadas sin fichaje mediante
+`20261127200000_phase_cal2a_internal_labor_alerts.sql`. Las alertas se guardan
+en `labor_alerts`, con auditoría append-only en `labor_alert_audit_log`,
+fingerprint idempotente, estados revisables y supersesión explícita cuando una
+ausencia aprobada o una reevaluación elimina la secuencia. La RPC no modifica
+`work_sessions`, no calcula salarios y no activa scheduler, correo ni otros
+canales.
+
+La suite aislada CAL-2A pasó **25 aserciones SQL**. Las regresiones SQL
+integradas pasaron **25/25**, la matriz HTTP CAL-1D **17/17**, Playwright
+integrado **62/62 PASS**, unitarias **223/223**, lint, build, bundle local-only y
+`git diff --check` PASS. El bundle Playwright tuvo que reconstruirse con Kong
+local después de que un build sin variables E2E provocara un fallo de login;
+no fue un defecto funcional del motor.
+
+**CAL-2A: APROBADA TÉCNICAMENTE EN E2E LOCAL.** La bandeja de alertas, revisión
+administrativa, scheduler, correo y validación laboral/jurídica permanecen
+fuera de esta subfase.
+
+### CAL-2B — bandeja administrativa de alertas (30-11-2026)
+
+Se añadió `20261130100000_phase_cal2b_alert_review.sql` con nota, actor y fecha de revisión y la RPC segura `review_labor_alert`, manteniendo autorización por organización, control de revisión optimista, auditoría append-only y ejecución solo para usuarios autenticados. No se añadió scheduler, correo ni escritura directa sobre alertas.
+
+La interfaz `LaborAlerts` se integró en la navegación administrativa y móvil, con filtros, tarjetas, detalle responsive, evidencia de calendario/jornadas, nota obligatoria y acciones contextuales. La fixture SQL usa identificadores únicos por ejecución y es repetible.
+
+Se corrigió un defecto real de renderizado: `detected_at` incluía fecha y hora pero se formateaba como fecha civil, provocando `Invalid time value` y dejando la bandeja en blanco. El formateador distingue ahora timestamps ISO de fechas locales. También se ajustaron selectores E2E y la fixture ficticia del administrativo con `labor_records_manage`.
+
+Resultados: SQL CAL-2B **PASS** (`phase_cal2b_alert_review: OK`), Playwright aislado **4/4 PASS** (revisión y 360/390/430 px), regresión Playwright integrada **66/66 PASS**, unitarias **223/223 PASS**, lint, build y `git diff --check` PASS. La validación es exclusivamente local y con datos ficticios.
+
+**CAL-2B: APROBADA TÉCNICAMENTE EN E2E LOCAL.** La definición laboral de las alertas y cualquier canal externo continúan pendientes de decisión funcional.
+
+### CAL-2C — evaluación controlada de alertas (30-11-2026)
+
+Se implementó `20261130110000_phase_cal2c_controlled_evaluation.sql`, que añade `evaluate_labor_alerts_for_organization` como ejecución interna bajo demanda. Valida organización y capacidad laboral mediante `auth.uid()`, usa un bloqueo transaccional por organización/ventana y delega la detección en el motor CAL-2A. No se activó cron, scheduler, correo, SMS, push ni ningún canal externo; la ejecución recurrente queda deshabilitada por defecto.
+
+La evaluación conserva alertas resueltas, no duplica ejecuciones repetidas y mantiene la auditoría de detección y revisión. La prueba de dos sesiones independientes confirmó una única alerta y una única detección auditada.
+
+Resultados: SQL CAL-2C PASS (`phase_cal2c_controlled_evaluation: OK`), concurrencia SQL PASS (`phase_cal2c_controlled_evaluation_concurrency: OK`), Playwright integrado **66/66 PASS**, unitarias **223/223 PASS**, lint, build y `git diff --check` PASS. La validación es exclusivamente E2E local con datos ficticios.
+
+**CAL-2C: APROBADA TÉCNICAMENTE EN E2E LOCAL.** La activación de una ejecución periódica en destino, las reglas laborales definitivas y las comunicaciones externas siguen pendientes de autorización específica.
+
+### CAL-2D — alcance no definido (30-11-2026)
+
+La hoja de ruta y el diseño de alertas no contienen una especificación formal de CAL-2D. El único pendiente relacionado es `ALERT-01`, que requiere una decisión previa sobre avisos internos, proveedor, consentimiento/opt-out, horarios, límites de reintento, retención y auditoría. No se han añadido migraciones, scheduler, cron, colas ni canales externos. **CAL-2D: PENDIENTE DE DEFINICIÓN Y APROBACIÓN FUNCIONAL.**
+
+### Diagnóstico de licitaciones y obras (30-11-2026)
+
+Se auditó el repositorio para determinar el punto de partida del futuro módulo
+de licitaciones y obras. El resultado es que **no hay una implementación
+persistente de licitaciones, expedientes, adjudicaciones ni obras**: no existen
+tablas o migraciones de dominio, RPC, servicios, páginas, rutas, políticas RLS
+ni pruebas específicas. Las referencias documentales actuales describen estas
+funcionalidades como futuras y no constituyen un contrato implementado.
+
+El módulo de presupuestos sí está implementado y no se modifica. Sus tablas
+`budgets`, `budget_chapters` y `budget_items`, junto con el servicio y las
+pantallas de presupuestos, son reutilizables como referencia o relación futura,
+pero no se duplican ni se convierten en licitaciones u obras. El modelo actual
+de `worker_documents` cubre documentación laboral privada; no se presume que
+sea un repositorio comercial de expedientes sin aprobar categorías y permisos.
+
+Se identifican como reutilizables las organizaciones y membresías, capacidades,
+patrones de RPC con `SECURITY DEFINER` y `search_path` seguro, auditoría
+append-only, revisión optimista, RLS por organización y el almacenamiento
+privado documental ya validado. No se añadió código ni migración porque faltan
+decisiones funcionales esenciales: ciclo de vida y transiciones, relación
+licitación-presupuesto, unicidad y campos obligatorios del expediente,
+responsables y capacidades, creación de obra tras adjudicación, semántica de
+importes/plazos, categorías documentales y retención.
+
+Como siguiente paso se recomienda aprobar **LIC-1 — expedientes de
+licitación**, limitado a alta, consulta y edición segura del expediente y sus
+estados, con referencia opcional a un presupuesto existente. Tras validar ese
+alcance y sus pruebas E2E, se podrá diseñar **OBR-1 — obras adjudicadas**. Esta
+entrega es únicamente diagnóstico; no declara ninguna fase de licitaciones u
+obras iniciada o aprobada.
+
+### LIC-1 — implementación inicial (30-11-2026)
+
+Se añadió `20261130130000_phase_lic1_tender_expedients.sql` con las tablas
+`tenders` y `tender_audit_log`, la capacidad `tenders_manage`, RLS por
+organización y las RPC `create_tender`, `update_tender` y
+`change_tender_status`. Las RPC validan el actor con `auth.uid()`, la
+organización, la pertenencia del presupuesto asociado y la revisión esperada;
+los conflictos usan `PT409` y no generan auditorías de escrituras fallidas.
+
+Se añadió `src/services/supabase/tenderService.js`, `src/pages/Tenders.jsx`,
+la entrada administrativa «Licitaciones» en Sidebar y navegación móvil, el
+diseño `docs/PRITECA-LIC-1-DISENO.md` y la prueba estructural
+`supabase/tests/phase_lic1_tender_expedients.sql`.
+
+Controles locales ejecutados tras la implementación: unitarias **223/223
+PASS**, lint **PASS**, build **PASS** y `git diff --check` **PASS**. La
+migración y las pruebas SQL/HTTP/Playwright de LIC-1 aún no se han ejecutado
+en la composición E2E privada en esta entrega; por ello **LIC-1 permanece
+PENDIENTE DE VALIDACIÓN E2E**. No se modificaron presupuestos, fichajes,
+documentos laborales ni ALERT-01.
+
+### LIC-1.1 — validación E2E local (30-11-2026)
+
+Docker Desktop estaba activo y el daemon respondió mediante el contexto local
+`desktop-linux` (Docker 29.7.2). Se creó `priteca-lic1-validation` con red
+interna y volúmenes nuevos, sin tocar `offline`, `rebuild4` ni los volúmenes
+anteriores.
+
+Se aplicaron **62/62 migraciones** con `ON_ERROR_STOP=1`. Storage 1.90.1
+arrancó con el bootstrap oficial; se ajustaron únicamente credenciales
+ficticias internas de roles y `FILE_STORAGE_BACKEND_PATH` requerido por la
+imagen.
+
+Resultados: SQL LIC-1 **PASS**; HTTP **PASS** (200 autorizado, 409 PT409 en
+revisión obsoleta, employee sin lectura, anon 401); Playwright LIC-1 **2/2
+PASS**. Se corrigió un selector ambiguo del test y un privilegio DML heredado
+para `authenticated` mediante `20261130132000_phase_lic1_privilege_hardening.sql`.
+
+Regresión integrada: trabajadores **25/25**, worker-access **1/1**,
+correcciones **6/6**, CAL-2G **6/6**, UX 2H **4/4**, LIC-1 **2/2**. Control
+mensual **4/5** y documentos 3A.2 **2/3** por fixtures históricas ausentes.
+Unitarias **223/223**, lint, build y `git diff --check` permanecen PASS.
+
+**LIC-1: PENDIENTE DE CIERRE DE REGRESIÓN INTEGRADA.**
+
+### LIC-1.2 — cierre de regresiones integradas (30-11-2026)
+
+Se corrigieron dos causas reproducibles de infraestructura/fixtures en la
+composición aislada `priteca-lic1-validation`, sin tocar producción, `offline`,
+`rebuild4` ni volúmenes protegidos:
+
+- El seed integrado no preparaba borradores de Control mensual. Ahora llama a
+  `public.prepare_monthly_control` con el administrador ficticio, de forma
+  idempotente y con la RPC aprobada.
+- Storage 1.90.1 rechazaba subidas porque faltaba `FILE_SIZE_LIMIT` numérico.
+  Se fijó `52428800` únicamente en
+  `.local/priteca-e2e/compose.lic1-validation.override.yaml`.
+- La prueba documental reutilizaba el título de un documento archivado entre
+  ejecuciones. Usa ahora un nombre único por ejecución, conservando todas las
+  aserciones funcionales.
+
+Resultados verificables: CM-2 **5/5 PASS**, documentos 3A.2 **3/3 PASS** y la
+regresión integrada completa de trabajadores, acceso, correcciones, 2G, 2H,
+informes, documentos, LIC-1 y sus fixtures aisladas pasó sin fallos (52 casos
+Playwright en las nueve suites). LIC-1 SQL/HTTP continúan PASS; unitarias
+**223/223 PASS**, lint, build y `git diff --check` PASS.
+
+**LIC-1: APROBADA EN E2E LOCAL PRIVADO.** OBR-1 y cualquier integración externa
+siguen fuera de alcance.
+
+### OBR-1 — obras adjudicadas (01-12-2026)
+
+Se implementó `20261201100000_phase_obr1_works.sql`, con `works`, auditoría
+append-only, relación compuesta con licitaciones adjudicadas, RLS por
+organización, capacidad `works_manage`, RPC seguras y revisión optimista. La
+interfaz `src/pages/Works.jsx` se integró en la navegación administrativa y
+móvil. Se corrigió una consulta PostgREST que producía HTTP 300 por embedding
+ambiguo y se ajustó el test para cerrar explícitamente el drawer antes de
+continuar.
+
+Resultados: SQL OBR-1 **PASS**, HTTP OBR-1 **PASS** (200/200/200, conflicto
+409, employee/admin sin capacidad sin filas, anon 401), Playwright OBR-1 **3/3 PASS**, LIC-1
+**2/2 PASS**, trabajadores **25/25 PASS**, unitarias **223/223 PASS**, lint,
+build E2E local-only y `git diff --check` **PASS**. La validación usa únicamente
+fixtures ficticias en `priteca-lic1-validation`; no se modificaron producción,
+offline, rebuild4 ni volúmenes protegidos.
+
+**OBR-1: APROBADA TÉCNICAMENTE EN E2E LOCAL PRIVADO.** Las fases posteriores
+(planificación detallada, certificaciones, costes y partes de obra) siguen
+pendientes.
+
+### DOC-OBR-1 — diseño de expediente documental por obra (01-12-2026)
+
+Se auditó OBR-1, LIC-1, Storage, documentos laborales y DOC-1. No existe aún
+una fase formal DOC-OBR-1 en la hoja de ruta y faltan decisiones esenciales
+sobre la capacidad documental de obra, matriz por categoría, publicación,
+conservación y bloqueo legal. Se preparó `docs/PRITECA-DOC-OBR-1-DISENO.md`
+con modelo separado de `worker_documents`, bucket privado propuesto,
+auditoría, versionado, RLS y plan por subfases.
+
+En la fase inicial de diseño no se crearon migraciones, buckets, RPC ni
+pantallas. **DOC-OBR-1A queda separada como subfase técnica implementada; las
+subfases de Storage e interfaz siguen pendientes.**
+
+### DOC-OBR-1A — núcleo documental privado de obras (01-12-2026)
+
+Se implementó `20261201120000_phase_doc_obr1a_work_documents.sql` con
+`work_documents`, `work_document_audit_log`, versiones append-only, RLS FORCE,
+capacidades separadas (`work_documents_read`, `work_documents_manage` y
+`work_financial_documents_read`) y RPC de alta/versionado con revisión
+optimista. No se creó Storage ni interfaz, conforme al alcance de 1A.
+
+Pruebas: SQL DOC-OBR-1A **PASS**, HTTP/RLS **PASS** (alta/lectura/versionado,
+conflicto 409, employee/admin sin capacidad/anon denegados), OBR-1 Playwright
+**3/3 PASS**, LIC-1 **2/2 PASS**, unitarias **223/223 PASS**, lint, build
+E2E local-only y `git diff --check` **PASS**. La limpieza de fixtures se
+amplió para respetar las claves foráneas documentales.
+
+**DOC-OBR-1A: APROBADA TÉCNICAMENTE EN E2E LOCAL.** Storage, URLs firmadas,
+subidas/descargas e interfaz quedan para subfases posteriores.
+
+### DOC-OBR-1B — separación económica y auditoría tipada (01-12-2026)
+
+Se implementó `20261201130000_phase_doc_obr1b_document_capabilities.sql` como
+migración incremental. Las categorías `billing` y `certification` requieren
+`work_financial_documents_read`; las capacidades documentales generales no
+permiten consultar ni crear documentos económicos. Las RPC y RLS usan la misma
+autorización por actor, organización y categoría; el owner mantiene el acceso
+previsto. La auditoría append-only conserva `document_type` y solo registra
+operaciones confirmadas. No se creó Storage, URLs firmadas ni UI.
+
+Resultados verificables sobre `priteca-lic1-validation`: SQL DOC-OBR-1A **PASS**
+y SQL DOC-OBR-1B **PASS**; HTTP DOC-OBR-1B **PASS** (owner 200, admin técnico
+200, admin económico 200 sin filas, capacidad financiera económica 200 y
+técnica sin filas, escritura económica admin 403, employee 200 sin filas, anon
+401). OBR-1 Playwright pasó **3/3** después de restablecer fixtures; una
+ejecución previa sin seed falló 1/3 por contaminación de datos, no por defecto
+funcional. LIC-1 pasó **2/2**. Se mantuvieron unitarias, lint, build y diff check
+sin cambios funcionales en módulos aprobados.
+
+**DOC-OBR-1B: APROBADA TÉCNICAMENTE EN E2E LOCAL.** Storage, URLs firmadas,
+subidas/descargas, interfaz y validación jurídica de conservación continúan
+pendientes para subfases posteriores.
+
+### DOC-OBR-1C — Storage privado por obra (01-12-2026)
+
+Se implementó `20261201140000_phase_doc_obr1c_private_storage.sql`. La
+migración crea el bucket privado `work-documents`, separado del almacenamiento
+laboral, sin fijar un límite de tamaño de negocio todavía, y añade un índice único sobre las
+rutas documentales. Las políticas de Storage exigen que la ruta coincida con
+`work_documents.storage_path`, que la fila esté activa y que el actor conserve
+la capacidad documental o financiera adecuada. No se conceden UPDATE ni DELETE
+de objetos; el versionado continúa siendo append-only en PostgreSQL.
+
+Pruebas verificables en `priteca-lic1-validation`: SQL DOC-OBR-1A, 1B y 1C
+**PASS**; HTTP `scripts/doc-obr1c-storage-http.mjs` **PASS** (subida técnica
+autorizada, subida económica por owner, duplicado rechazado, rutas manipuladas,
+employee/organización ajena/anon rechazados, descarga autorizada, capacidad
+financiera aislada, URL firmada temporal y caducidad comprobada). El resultado
+incluyó HTTP 200 para operaciones autorizadas y 400 controlado para rechazos.
+
+Durante la preparación se corrigió el seed E2E para normalizar tokens y campos
+de cambio de las cinco cuentas Auth ficticias; GoTrue dejaba de responder 500
+por valores NULL heredados. No afecta a producción ni a identidades reales.
+
+Unitarias **223/223 PASS**, lint, build y `git diff --check` **PASS**. No se
+creó interfaz React ni se habilitaron operaciones de conservación/eliminación.
+
+**DOC-OBR-1C: APROBADA TÉCNICAMENTE EN E2E LOCAL.** En la continuación de esta
+fase se completó DOC-OBR-1D; la validación jurídica de conservación sigue
+pendiente.
+
+### DOC-OBR-1D — interfaz documental integrada en obras (01-12-2026)
+
+Se integró el expediente documental en el drawer existente de `Works.jsx` y se
+amplió `src/services/supabase/workService.js` con consulta de metadatos, alta,
+alta de versión y descarga firmada. Las subidas usan Storage privado con
+`upsert: false`, rutas generadas por el servicio y verificación de bytes antes
+de confirmar al usuario. Las versiones son append-only; no hay borrado físico,
+rutas editables ni claves privilegiadas en React. Las categorías económicas
+mantienen la capacidad separada de DOC-OBR-1B.
+
+Pruebas verificables: SQL DOC-OBR-1A/1B/1C **PASS**; HTTP Storage **PASS**;
+Playwright DOC-OBR-1D **2/2 PASS**; regresión OBR-1 **3/3 PASS** y LIC-1
+**2/2 PASS**. Unitarias **223/223 PASS**, lint, build y `git diff --check`
+**PASS**. El bundle local-only utilizó la URL interna de Kong únicamente para
+E2E y no se modificó producción.
+
+**DOC-OBR-1D: APROBADA TÉCNICAMENTE EN E2E LOCAL.** La regresión integrada
+DOC-OBR-1E y la validación jurídica de conservación continúan pendientes.
+
+### DOC-OBR-1E — cierre integrado del expediente documental (02-12-2026)
+
+La composición privada `priteca-cal1a-complete` ejecutó el lanzador integrado
+existente completo: **51/51 pruebas Playwright PASS**, código 0. Incluyó
+Control mensual, 2G, 2H, documentación laboral 3A.2, incidencias 2F,
+informes, acceso de trabajadores y regresión histórica de trabajadores. Las
+matrices SQL DOC-OBR-1A/1B/1C, OBR-1 y LIC-1 pasaron; la matriz HTTP Storage
+pasó completa con aislamiento organizativo, separación económica, URLs
+firmadas y caducidad. Un segundo ciclo independiente de DOC-OBR-1D pasó **2/2**
+y HTTP Storage volvió a **PASS**.
+
+Se corrigió la fixture ignorada `.local/priteca-e2e/seed-fixtures.sql` para
+eliminar primero auditoría y borradores mensuales ficticios antes de sustituir
+trabajadores. También se fijaron en la composición E2E la región local y los
+límites numéricos oficiales de Storage v1.90.1; el error reproducible anterior
+era `Region is missing`/`Limit fileSize is not a valid number`.
+
+Controles finales: unitarias **223/223 PASS**, lint, build local-only y
+`git diff --check` **PASS**. La restauración aislada PostgreSQL + Storage no se
+pudo aprobar: al restaurar el dump sobre una imagen PostgreSQL desnuda,
+`pg_restore` encontró tablas/columnas Auth incompatibles porque falta el
+bootstrap oficial de GoTrue. Se conservaron los dumps ficticios y se eliminaron
+los recursos temporales; no se tocaron volúmenes protegidos.
+
+**DOC-OBR-1E: PARCIALMENTE VERIFICADA EN E2E LOCAL.** La regresión funcional
+está aprobada; la restauración integral Auth/Storage y la validación jurídica de
+conservación siguen pendientes.
+
+### DOC-OBR-1E.1 — restauración compatible con Auth y Storage (02-12-2026)
+
+Se inspeccionó la copia ficticia `.local/doc-obr1e-restores/20261202-092316`:
+`postgres.dump` y `storage.tar` son legibles y sus hashes registrados. El
+bootstrap oficial local arranca con PostgreSQL 17.6, GoTrue, PostgREST y
+Storage saludables en una red interna nueva, sin puertos.
+
+La copia, sin embargo, se generó antes de crear documentos de obra; contiene
+cero filas de `work_documents`, por lo que no permite demostrar recuperación de
+versiones, objetos físicos ni hashes documentales. La carga aislada de
+`auth.users` e `auth.identities` sobre el bootstrap oficial sí es compatible,
+pero el post-data completo del dump requiere un catálogo de restricciones
+adaptado al bootstrap; los intentos parciales fueron descartados.
+
+No se modificaron `priteca-cal1a-complete`, `offline`, `rebuild4` ni backups
+SEG-1. Los recursos temporales `priteca-doc-obr1e-official-*` se eliminaron.
+
+**DOC-OBR-1E.1: BLOQUEADA.** Pendiente una nueva copia tomada después de subir
+documentos de obra y un procedimiento reproducible de post-data que conserve
+los esquemas Auth/Storage oficiales y verifique los bytes mediante la API.
+
+### DOC-OBR-1E.2 — recuperación documental completa (02-12-2026)
+
+Se levantaron dos composiciones oficiales Supabase aisladas, sin puertos, para
+fuente y destino. La fuente contenía dos organizaciones, dos obras, tres
+documentos (una segunda versión y uno económico), objetos físicos y auditoría.
+Se conservaron `postgres.dump`, `storage.tar`, `manifest.json` y `hashes.json`
+en `evidence/doc-obr1e2/source-backup/`; el destino tiene
+`evidence/doc-obr1e2/dest-manifest.json`.
+
+Resultado: `3/3` objetos con ruta, tamaño y SHA-256 idénticos; 3 documentos,
+3 auditorías, 3 objetos, 2 obras y 0 huérfanos. Login Auth conserva UUID
+ficticios. Owner y admin documental descargan lo autorizado; employee, otra
+organización, anon y la ruta directa sin sesión son rechazados. SQL
+DOC-OBR-1A/1B/1C pasa tras reconciliar ACL gestionadas (authenticated:
+SELECT/INSERT; sin UPDATE/DELETE; anon sin acceso).
+
+Controles locales: `npm run test:run` 223/223 (0), lint (0), build (0) y
+`git diff --check` (0; solo avisos LF/CRLF). La evidencia Playwright 51/51 y
+HTTP Storage 20/20 es previa y no se contabiliza como ejecución nueva sobre el
+volumen restaurado. Los contenedores temporales se detuvieron y no se tocaron
+`priteca-cal1a-complete`, `offline`, `rebuild4` ni backups protegidos.
+
+**DOC-OBR-1E: PARCIALMENTE VERIFICADA.** Falta repetir la regresión de navegador
+integrada contra el destino restaurado; la validación jurídica de conservación
+continúa pendiente.
+
+### Inspección de lanzamiento de fichaje para 03-12-2026 (02-12-2026)
+
+La inspección remota fue únicamente de lectura. Supabase `priteca`
+(`yugpxenxjpjicxyznlxz`) responde `ACTIVE_HEALTHY`, PostgreSQL 17.6.1.147.
+El proyecto Vercel `presupuestos` tiene una producción READY basada en `main`
+(`2f6e03c2f136af75f805722292e39ce9959ba4f7`) y el dominio
+`presupuestos-alpha.vercel.app` está activo. La rama local de trabajo es
+`codex/priteca-2g-jornadas-calendario`, commit `edda055`, con 156 cambios sin
+confirmar.
+
+El historial remoto de migraciones llega hasta `20261124100000_phase_2e_time_reports`;
+no incluye las migraciones posteriores de correcciones 2F ni las fases 2G/2H.
+Las variables Vercel existentes son `VITE_SUPABASE_URL` y
+`VITE_SUPABASE_PUBLISHABLE_KEY`, sin exponer valores. La versión publicada no
+se puede considerar equivalente al fichaje local aprobado y no se ejecutó
+ningún fichaje de prueba sobre datos reales.
+
+**Lanzamiento bloqueado:** falta una versión estable, revisada y confirmada en
+una rama/commit publicable, además de un plan de migraciones compatible con el
+estado remoto. No se aplicaron migraciones, despliegues ni escrituras de
+producción.
+
+Se creó la referencia local recuperable `codex/release-fichaje-1` apuntando al
+commit `edda055`; no contiene ni confirma los cambios no comprometidos. El
+inventario local conserva esos cambios sin alterarlos.
+
+### RELEASE-FICHAJE-1A — verificación del Plan A (02-12-2026)
+
+La versión publicada contiene en su bundle las pantallas de `time-tracking`,
+`work-sessions` y `work-reports`. En Supabase existen las RPC públicas
+`clock_in_current_worker`, `clock_out_current_worker`,
+`get_current_worker_time_tracking_state` y
+`list_current_worker_work_sessions`, con `EXECUTE` para `authenticated` y sin
+`EXECUTE` para `anon`. `work_sessions` tiene lectura limitada a trabajador
+activo o administrador de la organización; las escrituras pasan por el rol
+interno de asistencia. La consulta fue solo de lectura.
+
+El Plan A es técnicamente compatible con el fichaje básico y no necesita la
+migración 2F para entrada, salida, persistencia e historial básicos. La
+migración 2F solo es necesaria para solicitudes de corrección de fichajes.
+
+No se ha podido acreditar todavía la persistencia mediante una entrada/salida
+real en producción: hacerlo requiere una cuenta de trabajador autorizada y una
+ventana de prueba explícita sobre datos reales. No se utilizaron cuentas ni se
+crearon jornadas de prueba. Por tanto, no se declara operativo el fichaje en
+producción.
+
+### Alta integral de trabajadores — diagnóstico (02-12-2026)
+
+La interfaz persistente permite `Nuevo trabajador`, edición, archivo/
+recuperación y `Habilitar acceso`. El repositorio usa inserción RLS de la ficha
+y, para el acceso, `begin_worker_access_provision` seguido de
+`finalize_worker_access_provision`. La función `worker-access` está ACTIVE en
+Supabase remoto (versión 2). El flujo local
+`tests/e2e/worker-access.e2e.spec.js` cubre alta, acceso DNI/NIE, cambio y
+restablecimiento de contraseña, archivo y denegación de fichaje con sesión
+previa; las unitarias de workers pasan 33/33.
+
+La provisión verifica sesión y rol owner/admin, organización, duplicados e
+identidades ya vinculadas. El trabajador recibe únicamente la membresía
+`employee`; la credencial técnica permanece en servidor.
+
+Para producción faltan una sesión real de owner/admin y la identificación
+inequívoca de la organización correcta. No debe seleccionarse una organización
+por nombre genérico ni usarse SQL privilegiado desde el navegador. No se
+realizaron cambios remotos ni despliegues.
+
+### Preparación de release integral — 02-12-2026
+
+Se preparó selectivamente una release local con el código versionable,
+migraciones, pruebas y documentación disponibles hasta esta fecha. Incluye
+los módulos validados de trabajadores y fichaje, jornadas/incidencias,
+calendario y alertas, Control mensual, licitaciones, obras y documentación
+privada de obras, además de la navegación y mejoras responsive asociadas.
+
+Quedaron fuera del índice de release los directorios `.local`,
+`.supabase-e2e`, `test-results`, `evidence`, `scripts` de runners y cualquier
+archivo `.env` o credencial. No se modificaron `offline`, `rebuild4`, Supabase
+remoto ni Vercel.
+
+Los controles ejecutados sobre este estado son: unitarias 223/223 PASS,
+lint PASS, build PASS y `git diff --cached --check` PASS. La build genera el
+logo oficial y el bundle de la aplicación; mantiene únicamente la advertencia
+informativa de tamaño de chunk de Vite.
+
+La preview integral queda pendiente de creación segura: el proyecto remoto no
+dispone todavía de una configuración verificable que apunte a una instancia
+Supabase E2E aislada con todas las migraciones posteriores a
+`20261124100000_phase_2e_time_reports`. La producción no se ha usado como
+backend de preview y no se aplicarán migraciones remotas como sustituto del
+ensayo aislado. Por ello no se declara esta release lista para producción ni
+se publica el dominio actual.
+
+La configuración local `.env.local` contiene actualmente el host gestionado de
+Supabase para desarrollo; no se utilizó para Playwright ni se incorporó al
+commit. Ejecutar E2E con esa configuración requeriría sustituirla
+temporalmente por variables de una instancia privada, sin sobrescribir el
+archivo local ni exponer sus valores.

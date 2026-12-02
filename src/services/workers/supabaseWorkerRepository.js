@@ -132,6 +132,9 @@ export function toWorkerRepositoryError(error) {
     return new WorkerDomainError('NOT_FOUND', 'La ficha no existe o no está accesible.')
   }
   const httpStatus = error?.status ?? error?.statusCode
+  if (httpStatus === 409 || code === 'PT409' || code === '40001' || /ficha ha cambiado/i.test(error?.message || '') || /40001/.test(error?.details || '')) {
+    return new WorkerDomainError('CONFLICT', 'La ficha ha cambiado. Actualiza los datos antes de guardar; tus cambios se conservan en el formulario.')
+  }
   if ([502, 503, 504].includes(httpStatus) || error instanceof TypeError || /fetch|network|networkerror/i.test(error?.message || '')) {
     return new WorkerDomainError('CONNECTION', 'No se pudo conectar con el servicio. Revisa la conexión e inténtalo de nuevo.')
   }

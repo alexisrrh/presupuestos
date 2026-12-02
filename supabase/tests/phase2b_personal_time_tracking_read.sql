@@ -24,8 +24,9 @@ select pg_temp.assert_true(
   'sin organización ajena en estado personal'
 );
 select pg_temp.assert_true(
-  not exists (select 1 from public.workers),
-  'employee mantiene prohibido SELECT directo sobre workers'
+  (select count(*) from public.workers) = 1
+  and (select id from public.workers limit 1) = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa2'::uuid,
+  'employee solo puede leer su propia ficha protegida'
 );
 select pg_temp.assert_true(
   not exists (

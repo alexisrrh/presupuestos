@@ -32,7 +32,7 @@ test('2G: panel administrativo resume trabajadores y calendario sin clasificar d
   } else {
     await expect(page.getByText('No hay trabajadores con jornadas en el periodo.')).toBeVisible()
   }
-  const calendarDay = page.locator('[aria-labelledby="workers-calendar-title"] button').first()
+  const calendarDay = page.locator('[aria-labelledby="workers-calendar-title"] .grid.grid-cols-7 button').first()
   await calendarDay.click()
   await expect(page.getByText('Sin registro para esta fecha', { exact: false }).last()).toBeVisible()
   await page.screenshot({ path: '/evidence/phase2g-admin-desktop.png', fullPage: true })

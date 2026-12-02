@@ -13,6 +13,16 @@ $$;
 -- These dedicated fixtures are rolled back. Auth/users and organisations are
 -- prepared by .local/priteca-e2e/seed-fixtures.sql, while application calls
 -- below always run as authenticated or anon, never postgres.
+-- Clear only the synthetic workers shared by the E2E seed so this suite is
+-- independent from a previous browser run. Audit rows must precede sessions.
+delete from public.work_session_correction_request_audit_log
+where worker_id in ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa2');
+delete from public.work_session_correction_requests
+where worker_id in ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa2');
+delete from public.work_session_audit_log
+where worker_id in ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa2');
+delete from public.work_sessions
+where worker_id in ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa2');
 delete from public.work_session_audit_log where work_session_id in (
   'c2010000-0000-0000-0000-000000000001',
   'c2010000-0000-0000-0000-000000000002',
@@ -21,7 +31,8 @@ delete from public.work_session_audit_log where work_session_id in (
 delete from public.work_sessions where id in (
   'c2010000-0000-0000-0000-000000000001',
   'c2010000-0000-0000-0000-000000000002',
-  'c2020000-0000-0000-0000-000000000001'
+  'c2020000-0000-0000-0000-000000000001',
+  'e2e20000-0000-0000-0000-000000000002'
 );
 insert into public.work_sessions (id, organization_id, worker_id, clock_in_at, clock_out_at, status, clock_in_actor_id, clock_out_actor_id)
 values

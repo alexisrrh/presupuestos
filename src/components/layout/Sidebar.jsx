@@ -1,4 +1,4 @@
-import { BarChart3, CalendarClock, Clock3, FilePlus2, Files, Home, Settings, Users } from 'lucide-react'
+import { AlertCircle, AlertTriangle, BarChart3, CalendarClock, ClipboardList, Clock3, FilePlus2, Files, FileText, Home, Settings, Users, Gavel, HardHat } from 'lucide-react'
 import {
   COMPANY_NAME,
   COMPANY_TAGLINE,
@@ -12,9 +12,15 @@ const navigation = [
   { id: 'new-budget', label: 'Nuevo presupuesto', icon: FilePlus2 },
   { id: 'budgets', label: 'Presupuestos', icon: Files },
   { id: 'workers', label: 'Trabajadores', icon: Users },
+  { id: 'documents', label: 'Documentos', icon: FileText },
   { id: 'work-sessions', label: 'Jornadas', icon: CalendarClock },
+  { id: 'incidents', label: 'Incidencias', icon: AlertCircle },
+  { id: 'labor-alerts', label: 'Alertas de personal', icon: AlertTriangle },
   { id: 'work-reports', label: 'Informes', icon: BarChart3 },
-  { id: 'settings', label: 'Configuracion', icon: Settings },
+  { id: 'monthly-control', label: 'Control mensual', icon: ClipboardList },
+  { id: 'tenders', label: 'Licitaciones', icon: Gavel },
+  { id: 'works', label: 'Obras', icon: HardHat },
+  { id: 'settings', label: 'Configuración', icon: Settings },
 ]
 
 function Sidebar({ activePage, companyName = COMPANY_NAME, isOpen, logoSrc, onNavigate }) {
@@ -47,7 +53,7 @@ function Sidebar({ activePage, companyName = COMPANY_NAME, isOpen, logoSrc, onNa
           </div>
         </div>
 
-        <nav className="flex-1 space-y-1 px-4 py-5" aria-label="Navegacion principal">
+        <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto px-4 py-5" aria-label="Navegacion principal">
           {navigation.map((item) => {
             const Icon = item.icon
             const isActive = activePage === item.id
