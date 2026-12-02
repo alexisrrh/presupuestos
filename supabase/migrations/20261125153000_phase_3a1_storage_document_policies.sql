@@ -93,5 +93,3 @@ using (
   )
 )
 with check (bucket_id = 'labor-documents');
-
-\n

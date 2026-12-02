@@ -277,4 +277,3 @@ alter function public.add_monthly_control_estimate_adjustment(uuid,text,numeric,
 revoke all on function public.add_monthly_control_estimate_adjustment(uuid,text,numeric,text,boolean,text) from public, anon;
 grant execute on function public.add_monthly_control_estimate_adjustment(uuid,text,numeric,text,boolean,text) to authenticated;
 
-\n

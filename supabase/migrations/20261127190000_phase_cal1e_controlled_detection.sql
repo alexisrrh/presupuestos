@@ -124,4 +124,3 @@ $$;
 revoke all on function public.detect_labor_calendar_exceptions(uuid, date, date) from public, anon;
 grant execute on function public.detect_labor_calendar_exceptions(uuid, date, date) to authenticated;
 
-\n
