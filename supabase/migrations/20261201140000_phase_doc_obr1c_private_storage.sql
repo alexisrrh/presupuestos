@@ -46,5 +46,3 @@ with check (
 -- anterior permanece trazable hasta una política de conservación aprobada.
 revoke insert, update, delete on storage.objects from anon, authenticated;
 grant insert on storage.objects to authenticated;
-
-comment on table storage.buckets is 'DOC-OBR-1C utiliza el bucket privado work-documents; no se habilitan rutas públicas.';
