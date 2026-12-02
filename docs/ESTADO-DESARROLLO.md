@@ -1650,3 +1650,68 @@ suite. Limitaciones funcionales documentadas (por ejemplo, estimaciones
 orientativas y documentos privados) no son defectos UX.
 
 **UX-FINAL: APROBADA EN E2E LOCAL PRIVADO.**
+
+### Formación y certificados — extensión documental laboral — 02-12-2026
+
+Se amplió `worker_documents` sin crear un repositorio paralelo. La migración
+`20261202100000_phase_3a3_training_certificates.sql` añade metadatos de curso,
+centro formador, fecha, duración, caducidad, estado de revisión y motivo.
+Empleado y administración usan el bucket privado `labor-documents`; el
+empleado solo puede crear certificados de su propia ficha activa y consultar
+los propios, mientras owner/capacidad laboral puede revisar, publicar,
+validar, solicitar corrección y descargar dentro de su organización. Las
+políticas Storage y RLS mantienen el aislamiento y el trigger existente
+registra actor y operación en la auditoría append-only.
+
+La prueba Playwright específica empleado → subida → owner → validación →
+descarga pasó **1/1** en `priteca-uxfinal`; las unitarias **223/223**, lint,
+build y `git diff --check` pasaron. La regresión documental histórica se
+había validado previamente 3/3; debe repetirse junto con la suite completa
+antes de cualquier publicación. No se modificó producción.
+
+En la repetición integral con la migración aplicada se descubrieron 74 tests:
+64 PASS y 10 FAIL. El caso nuevo de certificados pasó dentro de la suite;
+los fallos restantes son regresiones/contaminación histórica de documentos y
+fixtures de acceso/fichaje (incluido un estado de trabajador no reiniciado),
+no se contabilizan como aprobados. No se crea commit de release hasta aislar
+y corregir esos 10 fallos.
+
+### Cierre de regresión UX-FINAL y certificados — 02-12-2026
+
+Se aislaron las diez causas observadas: ocho fallos de fichaje eran cascada del
+aprovisionamiento `worker-access` cuando el runtime Edge no estaba arrancado o
+había quedado en un estado transitorio; el alta y el restablecimiento devolvían
+`Failed to fetch` y dejaban la sesión ficticia sin preparar. El noveno fallo
+era una expectativa E2E que consultaba un `role=status` global en vez del
+estado de Trabajadores. El décimo era la selección del trabajador documental
+que no se conservaba tras una recarga, provocando una localización dinámica
+inestable. Se corrigieron los selectores y la prueba vuelve a seleccionar el
+trabajador por su UUID después de recargar. La preparación reproducible ahora
+reinicia explícitamente Edge, aplica los cinco seeds en orden y recarga el
+esquema PostgREST; no borra el volumen histórico protegido.
+
+Dos ejecuciones independientes sobre `priteca-uxfinal` terminaron **74/74
+PASS**, **0 FAIL**, **0 SKIP** y **0 reintentos** cada una. La prueba específica
+de certificados (empleado sube → administración valida → descarga privada) y
+la regresión documental 3/3 también pasan. Controles finales: **223/223
+unitarias**, lint PASS, build PASS, bundle E2E local-only PASS y `git diff
+--check` PASS. No se modificó producción, Supabase remoto ni datos reales.
+
+**UX-FINAL y certificados 3A.3: APROBADOS EN E2E LOCAL PRIVADO.**
+
+### UX-FINAL — portal del trabajador — 02-12-2026
+
+Se completó el portal personal Mobile First reutilizando fichaje, historial,
+solicitudes de corrección, documentos publicados y seguridad existentes. La
+navegación inferior queda reducida a cuatro secciones: Inicio, Jornadas,
+Documentos y Perfil. El fichaje permanece como acción principal en Inicio;
+el cambio de contraseña solo aparece en Perfil y seguridad. No se añadió un
+calendario personal sin un contrato de datos publicado: se informa de su
+disponibilidad únicamente cuando exista planificación autorizada.
+
+La validación aislada del portal pasó 4/4 (390 y 360 px, entrada/salida,
+historial, asistente y perfil); las regresiones afectadas pasaron 41/41 y la
+regresión integral final pasó **73/73**, sin skips ni reintentos. Unitarias
+**223/223**, lint, build y `git diff --check` también PASS. Todo se ejecutó
+contra `priteca-uxfinal` con datos ficticios y red interna; no se tocó
+Supabase remoto ni producción.

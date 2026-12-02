@@ -269,3 +269,38 @@ La base de calendarios laborales se verificó también desde frontend y navegado
 ### CAL-2B — bandeja de alertas de personal (30-11-2026)
 
 La bandeja administrativa se validó con revisión de alertas, nota obligatoria, auditoría, revisión optimista y navegación Mobile First. La migración `20261130100000_phase_cal2b_alert_review.sql` no modifica jornadas y conserva la separación entre detección manual y resolución administrativa. Playwright aislado pasó 4/4 y la regresión integrada pasó 66/66; unitarias, lint, build y `git diff --check` también pasaron. No se habilitan scheduler, correo ni automatizaciones externas. **CAL-2B: APROBADA TÉCNICAMENTE EN E2E LOCAL.**
+
+### UX-FINAL — portal del trabajador (02-12-2026)
+
+El área personal queda organizada en Inicio/Mi fichaje, Jornadas, Documentos
+y Perfil. Inicio concentra la acción de entrada/salida, contador, identidad y
+accesos contextuales a solicitudes, documentos y seguridad. El cambio de
+contraseña no se muestra en Fichar. La navegación móvil usa una sola fila de
+cuatro elementos y conserva las protecciones RLS, auditoría y concurrencia.
+
+Evidencia: portal 4/4, regresiones afectadas 41/41, suite integral 73/73,
+unitarias 223/223, lint, build y diff-check PASS en `priteca-uxfinal`.
+Calendario personal no se presenta como funcionalidad activa mientras no haya
+una planificación publicada respaldada por contrato de datos.
+
+### Formación y certificados (3A.3) — implementación local
+
+La formación se integra en `worker_documents` y Storage privado. El trabajador
+puede subir PDF/JPG/PNG con curso, centro, fecha, duración y caducidad; el
+administrativo revisa con motivo y conserva actor, estado, versión y auditoría.
+RLS impide el acceso entre organizaciones y la descarga de documentos ajenos.
+E2E específico: 1/1 PASS. Pendiente repetir la regresión integral con la nueva
+migración antes de considerar esta extensión lista para publicación.
+
+### Cierre de regresión integral — 02-12-2026
+
+La composición `priteca-uxfinal` se preparó con runtime Edge reiniciado,
+fixtures ficticias sembradas en orden y selección determinista del trabajador
+tras recarga. Las diez incidencias iniciales quedaron explicadas y corregidas:
+runtime `worker-access` no iniciado/estancado (ocho fallos en cascada), selector
+de estado demasiado amplio y selección documental perdida tras reload. Se
+ejecutaron dos ciclos completos independientes: **74/74 PASS** en ambos, sin
+fallos, skips ni reintentos. Certificados, aislamiento entre trabajadores y
+organizaciones, revisión, corrección, descarga privada y regresión de fichaje
+quedaron incluidos. Unitarias 223/223, lint, build, bundle local-only y
+`git diff --check` PASS. La validación sigue siendo exclusivamente local.

@@ -32,7 +32,7 @@ export async function listDocuments({ workerId } = {}) {
   return data || []
 }
 
-export async function uploadDocument({ organizationId, workerId, category, displayName, file, publish = false }) {
+export async function uploadDocument({ organizationId, workerId, category, displayName, file, publish = false, certificate = {} }) {
   const client = requireClient()
   assertFile(file)
   if (!organizationId || !workerId || !DOCUMENT_CATEGORIES[category]) throw new Error('Faltan datos del documento.')
@@ -50,11 +50,26 @@ export async function uploadDocument({ organizationId, workerId, category, displ
     status: publish ? 'published' : 'draft',
     created_by: userData.user.id,
     published_at: publish ? new Date().toISOString() : null,
+    course_name: category === 'certificate' ? certificate.courseName?.trim() || null : null,
+    training_provider: category === 'certificate' ? certificate.trainingProvider?.trim() || null : null,
+    completed_on: category === 'certificate' ? certificate.completedOn || null : null,
+    duration_hours: category === 'certificate' && certificate.durationHours !== '' && certificate.durationHours != null ? Number(certificate.durationHours) : null,
+    expires_on: category === 'certificate' ? certificate.expiresOn || null : null,
+    certificate_status: category === 'certificate' ? 'pending_review' : 'pending_review',
   }).select().single()
   if (metadataError) throw metadataError
   const { error: uploadError } = await client.storage.from('labor-documents').upload(path, file, { contentType: file.type, upsert: false })
   if (uploadError) throw uploadError
   return document
+}
+
+export async function reviewCertificate(document, certificateStatus, reason) {
+  const client = requireClient()
+  if (!document?.id || document.category !== 'certificate' || !['validated', 'needs_correction'].includes(certificateStatus)) throw new Error('Estado de certificado no válido.')
+  if (!reason?.trim()) throw new Error('Indica el motivo de la revisión.')
+  const { data, error } = await client.from('worker_documents').update({ certificate_status: certificateStatus, review_reason: reason.trim() }).eq('id', document.id).select().single()
+  if (error) throw error
+  return data
 }
 
 export async function createSignedDownload(document) {

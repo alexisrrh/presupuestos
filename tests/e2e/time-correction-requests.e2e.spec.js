@@ -23,7 +23,7 @@ test('2F: empleado solicita y administrador resuelve un fichaje olvidado', async
   const employeePage = await employeeContext.newPage()
   await signIn(employeePage, users.employee)
   await expect(employeePage.getByRole('heading', { name: 'Fichaje', exact: true })).toBeVisible()
-  await employeePage.getByRole('button', { name: 'Solicitar' }).click()
+  await employeePage.getByRole('button', { name: 'Solicitar', exact: true }).last().click()
   await employeePage.getByLabel('Tipo').selectOption('full_day_forgotten')
   await employeePage.getByRole('button', { name: 'Continuar' }).click()
   await employeePage.getByLabel('Entrada propuesta').fill('2026-11-29T08:00')
@@ -59,7 +59,7 @@ test('2F: empleado solicita y administrador resuelve un fichaje olvidado', async
 
 test('2F: una respuesta perdida conserva la solicitud pendiente y se reconcilia al recargar', async ({ page }) => {
   await signIn(page, users.employee)
-  await page.getByRole('button', { name: 'Solicitar' }).click()
+  await page.getByRole('button', { name: 'Solicitar', exact: true }).last().click()
   await page.getByLabel('Tipo').selectOption('entry_forgotten')
   await page.getByRole('button', { name: 'Continuar' }).click()
   await page.getByLabel('Entrada propuesta').fill('2026-12-01T08:00')
@@ -88,7 +88,7 @@ for (const viewport of [
     const page = await context.newPage()
     await signIn(page, users.employee)
     await expect(page.getByRole('heading', { name: 'Fichaje', exact: true })).toBeVisible()
-    await page.getByRole('button', { name: 'Solicitar' }).click()
+    await page.getByRole('button', { name: 'Solicitar', exact: true }).last().click()
     await page.getByRole('button', { name: 'Continuar' }).click()
     await expect(page.getByLabel('Entrada propuesta')).toBeVisible()
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)

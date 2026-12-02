@@ -63,7 +63,7 @@ test.describe('2G móvil', () => {
       await signIn(page, users.employee)
       await expect(page.getByRole('heading', { name: 'Fichaje', exact: true })).toBeVisible()
       await expect(page.getByText(/Duración:/)).toHaveCount(0)
-      await page.getByRole('button', { name: 'Perfil' }).click()
+      await page.getByRole('button', { name: 'Perfil', exact: true }).click()
       await expect(page.getByRole('heading', { name: 'Perfil y seguridad' })).toBeVisible()
       const passwordBox = await page.getByLabel('Nueva contraseña').boundingBox()
       const navigationBox = await page.getByRole('navigation', { name: 'Navegación personal' }).boundingBox()
