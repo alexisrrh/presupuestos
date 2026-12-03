@@ -28,7 +28,8 @@ test.describe('CAL-2B bandeja de alertas de personal', () => {
     test(`${width}px: bandeja sin desplazamiento horizontal`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 })
       await signIn(page)
-      await page.getByRole('button', { name: 'Alertas', exact: true }).click()
+      await page.getByRole('button', { name: 'Más' }).click()
+      await page.locator('section[aria-label="Más secciones"]').getByRole('button', { name: 'Alertas de personal' }).click()
       await expect(page.getByRole('heading', { name: 'Alertas de personal' })).toBeVisible()
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
     })

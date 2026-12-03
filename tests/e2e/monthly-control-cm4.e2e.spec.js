@@ -10,10 +10,12 @@ async function openMonthlyControl(page, user) {
   await page.getByLabel('Correo').fill(user.email)
   await page.getByLabel('Contraseña').fill(user.password)
   await page.getByRole('button', { name: 'Iniciar sesion' }).click()
-  const monthlyButton = (page.viewportSize()?.width || 0) <= 430
-    ? page.getByLabel('Control mensual')
-    : page.getByRole('navigation', { name: 'Navegacion principal' }).getByRole('button', { name: 'Control mensual' })
-  await monthlyButton.click()
+  if ((page.viewportSize()?.width || 0) <= 430) {
+    await page.getByRole('navigation', { name: 'Navegacion móvil' }).getByRole('button', { name: 'Más' }).click()
+    await page.locator('section[aria-label="Más secciones"]').getByRole('button', { name: 'Control mensual' }).click()
+  } else {
+    await page.getByRole('navigation', { name: 'Navegacion principal' }).getByRole('button', { name: 'Control mensual' }).click()
+  }
   await page.getByLabel('Mes del control').fill('2027-01')
   await page.getByRole('button', { name: 'Actualizar' }).click()
   await expect(page.getByText('2027-01', { exact: true })).toBeVisible()

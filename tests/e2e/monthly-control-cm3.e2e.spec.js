@@ -17,11 +17,12 @@ for (const viewport of [
   await page.getByLabel('Correo').fill(owner.email)
   await page.getByLabel('Contraseña').fill(owner.password)
   await page.getByRole('button', { name: 'Iniciar sesion' }).click()
-  const monthlyButton = viewport.width <= 430
-    ? page.getByLabel('Control mensual')
-    : page.getByRole('navigation', { name: 'Navegacion principal' }).getByRole('button', { name: 'Control mensual' })
-  await expect(monthlyButton).toBeVisible()
-  await monthlyButton.click()
+  if (viewport.width <= 430) {
+    await page.getByRole('navigation', { name: 'Navegacion móvil' }).getByRole('button', { name: 'Más' }).click()
+    await page.locator('section[aria-label="Más secciones"]').getByRole('button', { name: 'Control mensual' }).click()
+  } else {
+    await page.getByRole('navigation', { name: 'Navegacion principal' }).getByRole('button', { name: 'Control mensual' }).click()
+  }
   await page.getByLabel('Mes del control').fill('2027-01')
   await expect(page.getByRole('button', { name: 'Ver detalle' }).first()).toBeVisible()
   await page.getByRole('button', { name: 'Ver detalle' }).first().click()
