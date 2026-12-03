@@ -59,6 +59,35 @@ function ResetDialog({ worker, busy, error, onCancel, onConfirm }) {
   return <WorkerDialog title="Restablecer acceso" busy={busy} onCancel={onCancel}><p>{worker.firstName} {worker.lastName}</p><p className="worker-muted">Sólo se permite para trabajadores employee de tu organización. No se muestran contraseñas anteriores.</p><form onSubmit={(event) => { event.preventDefault(); if (password.length >= 8) onConfirm(password) }}><label htmlFor="worker-reset-password">Nueva contraseña<input id="worker-reset-password" type="password" minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} /></label>{error && <p className="worker-error" role="alert">{error}</p>}<div className="worker-actions"><button type="button" onClick={onCancel} disabled={busy}>Cancelar</button><button type="submit" className="worker-primary" disabled={busy || password.length < 8}>Restablecer acceso</button></div></form></WorkerDialog>
 }
 
+function LinkIdentityDialog({ worker, busy, error, onCancel, onConfirm }) {
+  const [targetUserId, setTargetUserId] = useState('')
+  const [reason, setReason] = useState('Corrección de vinculación de identidad')
+  const [targetRole, setTargetRole] = useState('')
+  const [targetError, setTargetError] = useState('')
+  async function checkTarget() {
+    setTargetError('')
+    try { const membership = await worker.lookupTarget(targetUserId); setTargetRole(membership.role) }
+    catch (failure) { setTargetRole(''); setTargetError(failure.message || 'No se pudo comprobar la cuenta de destino.') }
+  }
+  return <WorkerDialog title="Corregir cuenta vinculada" busy={busy} onCancel={onCancel}>
+    <p><strong>{worker.firstName} {worker.lastName}</strong> · {worker.employeeCode}</p>
+    <dl className="worker-identity-summary"><div><dt>Cuenta actual</dt><dd>{worker.userId || 'Sin cuenta vinculada'}</dd></div><div><dt>Revisión</dt><dd>{worker.revision}</dd></div></dl>
+    <form noValidate onSubmit={(event) => { event.preventDefault(); if (targetRole && reason.trim().length >= 3) onConfirm(targetUserId.trim(), reason.trim()) }}>
+      <label htmlFor="worker-target-user-id">Cuenta de destino (UUID)
+        <input id="worker-target-user-id" inputMode="text" autoComplete="off" required disabled={busy} value={targetUserId} onChange={(event) => { setTargetUserId(event.target.value); setTargetRole(''); setTargetError('') }} aria-describedby="worker-target-help" />
+      </label>
+      <div className="worker-actions"><button type="button" disabled={busy || !targetUserId.trim()} onClick={checkTarget}>Comprobar cuenta</button>{targetRole && <span className="worker-tag">Organización activa · {targetRole}</span>}</div>
+      <p id="worker-target-help" className={targetError ? 'worker-error' : 'worker-muted'}>{targetError || 'La cuenta debe estar activa en la misma organización. La comprobación no crea cuentas.'}</p>
+      <label htmlFor="worker-link-reason">Motivo
+        <textarea id="worker-link-reason" required minLength={3} maxLength={500} disabled={busy} value={reason} onChange={(event) => setReason(event.target.value)} />
+      </label>
+      {error && <p className="worker-error" role="alert">{error}</p>}
+      <p className="worker-muted">Se conservarán el rol de la cuenta, el historial y la auditoría. No se modifican jornadas.</p>
+      <div className="worker-actions"><button type="button" disabled={busy} onClick={onCancel}>Cancelar</button><button type="submit" className="worker-primary" disabled={busy || !targetRole || reason.trim().length < 3}>{busy ? 'Vinculando…' : 'Confirmar vinculación'}</button></div>
+    </form>
+  </WorkerDialog>
+}
+
 // A fresh keyed instance is required when the authorized user/organization changes.
 export default function WorkersWorkspace({ repository, contextKey, canManage = false, mode = 'demo' }) {
   if (!canManage || !contextKey) return <section role="alert">No tienes acceso a la gestión de trabajadores.</section>
@@ -80,6 +109,7 @@ function WorkspaceState({ repository, mode }) {
   const [action, setAction] = useState(null)
   const [accessWorker, setAccessWorker] = useState(null)
   const [resetWorker, setResetWorker] = useState(null)
+  const [linkWorker, setLinkWorker] = useState(null)
   const [actionError, setActionError] = useState('')
   const alive = useRef(false)
   const writeLock = useRef(false)
@@ -135,6 +165,7 @@ function WorkspaceState({ repository, mode }) {
     else if (target.kind === 'action') { setEditor(null); setActionError(''); setAction(target) }
     else if (target.kind === 'access') { setEditor(null); setActionError(''); setAccessWorker(target.worker) }
     else if (target.kind === 'reset') { setEditor(null); setActionError(''); setResetWorker(target.worker) }
+    else if (target.kind === 'link') { setEditor(null); setActionError(''); setLinkWorker(target.worker) }
     else setEditor(null)
   }
   async function save(event, meta = {}) {
@@ -200,6 +231,18 @@ function WorkspaceState({ repository, mode }) {
     catch (error) { if (alive.current) setActionError(error.message || 'No se pudo restablecer el acceso.') }
     finally { writeLock.current = false; if (alive.current) setBusy(false) }
   }
+  async function linkIdentity(targetUserId, reason) {
+    if (!linkWorker || writeLock.current) return
+    writeLock.current = true; setBusy(true); setActionError('')
+    try {
+      const result = await repository.linkIdentity(linkWorker.id, targetUserId, reason, { expectedRevision: linkWorker.revision })
+      if (!alive.current) return
+      setWorkers((current) => current.map((row) => row.id === result.worker.id ? result.worker : row))
+      setLinkWorker(null)
+      setNotice(result.audit ? 'Cuenta vinculada correctamente. La operación queda registrada en auditoría.' : 'Cuenta vinculada correctamente.')
+    } catch (error) { if (alive.current) setActionError(error.message || 'No se pudo corregir la cuenta vinculada.') }
+    finally { writeLock.current = false; if (alive.current) setBusy(false) }
+  }
   async function retryLoad() {
     if (writeLock.current) return
     setLoading(true); setLoadError('')
@@ -220,12 +263,15 @@ function WorkspaceState({ repository, mode }) {
     </div>
     {mode === 'persistent' && !repository.supportsArchive && <p className="worker-muted">El archivo y la recuperación todavía no están disponibles: no existe una operación persistente autorizada para ello.</p>}
     {loadError ? <section className="worker-panel" role="alert"><p>{loadError}</p><button onClick={retryLoad}>Reintentar carga</button></section> : <WorkersList workers={visible} loading={loading} busy={busy} supportsArchive={repository.supportsArchive}
-      onOpen={(worker) => navigate({ kind: 'open', worker })} onArchive={(worker) => navigate({ kind: 'action', worker })} onEnable={mode === 'persistent' ? (worker) => navigate({ kind: 'access', worker }) : undefined} onReset={mode === 'persistent' ? (worker) => navigate({ kind: 'reset', worker }) : undefined} />}
+      onOpen={(worker) => navigate({ kind: 'open', worker })} onArchive={(worker) => navigate({ kind: 'action', worker })} onEnable={mode === 'persistent' ? (worker) => navigate({ kind: 'access', worker }) : undefined} onReset={mode === 'persistent' ? (worker) => navigate({ kind: 'reset', worker }) : undefined} onLink={mode === 'persistent' && repository.linkIdentity ? (worker) => navigate({ kind: 'link', worker }) : undefined} />}
     {editor && <section className="worker-editor" aria-label="Detalle del trabajador">
       <WorkerForm key={editor.worker?.id || editor.requestId} draft={editor.draft} editing={Boolean(editor.worker)} readOnly={editor.worker?.status === 'archived'} mode={mode}
         onChange={(field, value) => { setEditor((current) => ({ ...current, draft: { ...current.draft, [field]: value } })); setFieldErrors((current) => ({ ...current, [field]: undefined })) }}
         onSubmit={save} onCancel={() => navigate({ kind: 'close' })} fieldErrors={fieldErrors} error={formError} busy={busy} accessEnabled={Boolean(editor.worker?.userId)} />
-      {editor.worker && <WorkerHistory history={editor.worker.history} mode={mode} />}
+      {editor.worker && <>
+        {mode === 'persistent' && repository.linkIdentity && <div className="worker-actions"><button type="button" disabled={busy || dirty} onClick={() => navigate({ kind: 'link', worker: editor.worker })}>Corregir cuenta vinculada</button></div>}
+        <WorkerHistory history={editor.worker.history} mode={mode} />
+      </>}
     </section>}
     {pendingNavigation && <WorkerDialog title="Hay cambios sin guardar" onCancel={() => setPendingNavigation(null)}>
       <p>Los cambios de esta ficha todavía no se han guardado. ¿Quieres seguir editando o descartarlos?</p>
@@ -234,5 +280,6 @@ function WorkspaceState({ repository, mode }) {
     {action && repository.supportsArchive && <ActionDialog key={action.worker.id} action={action} busy={busy} error={actionError} mode={mode} onCancel={() => { if (!writeLock.current) setAction(null) }} onConfirm={confirmAction} />}
     {accessWorker && <AccessDialog worker={accessWorker} busy={busy} error={actionError} onCancel={() => { if (!writeLock.current) setAccessWorker(null) }} onConfirm={enableAccess} />}
     {resetWorker && <ResetDialog worker={resetWorker} busy={busy} error={actionError} onCancel={() => { if (!writeLock.current) setResetWorker(null) }} onConfirm={resetAccess} />}
+    {linkWorker && <LinkIdentityDialog worker={{ ...linkWorker, lookupTarget: repository.getTargetMembership }} busy={busy} error={actionError} onCancel={() => { if (!writeLock.current) setLinkWorker(null) }} onConfirm={(target, reason) => { if (window.confirm(`Vas a sustituir la cuenta vinculada de ${linkWorker.firstName} ${linkWorker.lastName}. Cuenta actual: ${linkWorker.userId || 'ninguna'}. Cuenta de destino: ${target}. Esta acción conserva el rol y queda auditada. ¿Continuar?`)) linkIdentity(target, reason) }} />}
   </main>
 }

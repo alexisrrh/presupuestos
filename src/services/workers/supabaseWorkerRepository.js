@@ -2,6 +2,7 @@ import { WorkerDomainError, validateArchiveReason, validateWorkerInput } from '.
 
 const workerFields = 'id, organization_id, user_id, employee_code, document_type, document_normalized, first_name, last_name, email, phone, start_date, position, status, archived_at, archived_reason, created_at, updated_at, revision'
 const auditFields = 'id, organization_id, worker_id, actor_id, action, reason, occurred_at'
+const identityAuditFields = 'id, organization_id, worker_id, previous_user_id, new_user_id, actor_id, action, reason, occurred_at'
 
 const editableFields = Object.freeze({
   employeeCode: 'employee_code',
@@ -175,6 +176,45 @@ export function createSupabaseWorkerRepository({ client, organizationId, accessS
     return { ...mapWorkerRow(row), history }
   }
 
+  async function getTargetMembership(userId) {
+    if (typeof userId !== 'string' || !userId.trim()) {
+      throw new WorkerDomainError('VALIDATION', 'Indica el identificador de una cuenta válida.')
+    }
+    const { data, error } = await awaitRequest(client
+      .from('organization_members')
+      .select('user_id, organization_id, role, is_active')
+      .eq('organization_id', authorizedOrganizationId)
+      .eq('user_id', userId.trim())
+      .maybeSingle())
+    if (error) throw toWorkerRepositoryError(error)
+    if (!data || !data.is_active || !['owner', 'admin', 'employee'].includes(data.role)) {
+      throw new WorkerDomainError('FORBIDDEN', 'La cuenta de destino no pertenece a una organización activa autorizada.')
+    }
+    return data
+  }
+
+  async function linkIdentity(id, targetUserId, reason, { expectedRevision } = {}) {
+    if (!Number.isInteger(expectedRevision) || expectedRevision < 1) {
+      throw new WorkerDomainError('CONFLICT', 'La ficha ha cambiado. Actualízala antes de continuar.')
+    }
+    const target = await getTargetMembership(targetUserId)
+    const normalizedReason = validateArchiveReason(reason)
+    const { data, error } = await awaitRequest(client.rpc('set_worker_identity_with_revision', {
+      p_worker_id: id,
+      p_expected_revision: expectedRevision,
+      p_target_user_id: target.user_id,
+      p_reason: normalizedReason,
+    }))
+    if (error) throw toWorkerRepositoryError(error)
+    if (!data?.id) throw new WorkerDomainError('INVALID_RESPONSE', 'La vinculación no devolvió una ficha válida.')
+    const [worker, audit] = await Promise.all([
+      get(data.id),
+      awaitRequest(client.from('worker_identity_audit_log').select(identityAuditFields).eq('worker_id', id).eq('organization_id', authorizedOrganizationId).order('occurred_at', { ascending: false }).limit(1)),
+    ])
+    if (audit.error) throw toWorkerRepositoryError(audit.error)
+    return { worker, membership: target, audit: audit.data?.[0] || null }
+  }
+
   async function transition(id, reason, expectedRevision, rpcName) {
     if (!Number.isInteger(expectedRevision) || expectedRevision < 1) {
       throw new WorkerDomainError('CONFLICT', 'La ficha ha cambiado. Actualízala antes de continuar.')
@@ -241,5 +281,7 @@ export function createSupabaseWorkerRepository({ client, organizationId, accessS
       if (!accessService) throw new WorkerDomainError('CONFIGURATION', 'La recuperación de acceso no está disponible.')
       return accessService.resetWorkerPassword(id, password)
     },
+    getTargetMembership,
+    linkIdentity,
   })
 }

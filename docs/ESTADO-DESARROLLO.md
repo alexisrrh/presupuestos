@@ -1699,6 +1699,34 @@ unitarias**, lint PASS, build PASS, bundle E2E local-only PASS y `git diff
 
 **UX-FINAL y certificados 3A.3: APROBADOS EN E2E LOCAL PRIVADO.**
 
+### Auditoría de preparación para producción — 02-12-2026 (solo lectura)
+
+La release local congelada es `cd814358b6f63f667f171f83ad3c8f46fd9b435a`.
+La inspección remota confirmó Supabase `priteca` (`yugpxenxjpjicxyznlxz`) en
+`ACTIVE_HEALTHY`, PostgreSQL 17.6.1, y Vercel `presupuestos` con producción
+READY en `presupuestos-alpha.vercel.app`, todavía sobre el commit
+`2f6e03c2f136af75f805722292e39ce9959ba4f7`. No se aplicaron escrituras.
+
+Producción tiene aplicadas las migraciones hasta
+`20261124100000_phase_2e_time_reports`; quedan 28 migraciones locales de 2F a
+3A.3. La consulta de objetos confirmó que no existen todavía en producción las
+tablas de solicitudes 2F, documentos laborales, Control mensual, calendarios,
+alertas, licitaciones, obras ni certificados; tampoco están publicadas sus
+funciones. Solo aparece el bucket `company-assets`, no los buckets privados
+laborales o de obra. Las tablas existentes mantienen RLS y las políticas de
+fichaje observadas. Los recuentos agregados consultados fueron 26
+organizaciones, 10 membresías, 4 trabajadores, 4 jornadas y 9 perfiles; no se
+extrajeron datos personales.
+
+No hay ramas Supabase de staging y Vercel no tiene deployment de la rama de
+release. Por tanto, la release integral está **BLOQUEADA PARA PUBLICACIÓN**:
+primero requiere backup recuperable, ensayo aislado de las 28 migraciones,
+creación/autorización de un backend de preproducción y comprobación de Auth,
+URLs de recuperación, Storage y capacidades. La presencia de variables
+`VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` en Preview/Production se
+confirmó sin descifrar valores; su correspondencia con el proyecto correcto
+queda pendiente de verificación controlada.
+
 ### UX-FINAL — portal del trabajador — 02-12-2026
 
 Se completó el portal personal Mobile First reutilizando fichaje, historial,
@@ -1715,3 +1743,96 @@ regresión integral final pasó **73/73**, sin skips ni reintentos. Unitarias
 **223/223**, lint, build y `git diff --check` también PASS. Todo se ejecutó
 contra `priteca-uxfinal` con datos ficticios y red interna; no se tocó
 Supabase remoto ni producción.
+
+### Preproducción y fichaje operativo — 02-12-2026 (solo lectura)
+
+La inspección remota confirmó el proyecto Supabase `yugpxenxjpjicxyznlxz` en
+estado `ACTIVE_HEALTHY`, con el esquema de fichaje de la release publicada
+(trabajadores, jornadas, RLS y estado de seguimiento) y la función Edge
+`worker-access` activa. No se realizaron fichajes reales ni escrituras. Esto
+no acredita todavía el recorrido operativo de Alexis, Víctor, Enmanuel u
+Óscar: la verificación de sus sesiones, la correspondencia de las variables
+Vercel con el proyecto y las cuotas requieren comprobación autorizada sin
+exponer valores secretos.
+
+Daniel no se vinculó en producción. El procedimiento seguro existente
+`set_worker_identity_with_revision` permite enlazar una identidad Auth que ya
+pertenezca activamente a la organización con rol `owner`, `admin` o `employee`,
+con revisión, motivo y `worker_identity_audit_log`; conserva por tanto el rol
+owner. `worker-access` no es válido para Daniel porque rechaza la gestión de
+cuentas owner/admin. Falta ejecutar el caso equivalente con un owner ficticio
+en E2E y documentar su evidencia antes de operar sobre Daniel.
+
+No existe una rama Supabase de staging ni un deployment Vercel de la rama de
+release. Las migraciones posteriores a `20261124100000_phase_2e_time_reports`
+no se han ensayado en un destino remoto aislado; el inventario y la
+preproducción permanecen pendientes. Estado: **RELEASE BLOQUEADA PARA
+PUBLICACIÓN** hasta disponer de backup verificable, staging independiente,
+ensayo de migraciones, validación de variables/Auth/Storage y prueba local del
+owner como trabajador.
+
+### Vinculación owner como trabajador y vía de staging — 02-12-2026
+
+La prueba SQL aislada `owner_worker_link_and_clock` pasó sobre
+`priteca-release-official-db` (transacción con `ROLLBACK`): un owner ficticio
+fue vinculado por `set_worker_identity_with_revision` desde un administrador,
+conservó su membresía `owner`, registró entrada y salida, dejó una jornada
+cerrada persistida y generó auditoría de identidad. La suite existente
+`phase2a_time_tracking.sql` también pasó completa. No se modificó código ni
+producción. La prueba de navegador para el owner queda pendiente; el router
+local sí expone `time-tracking` a las sesiones no employee, por lo que no se
+ha identificado una limitación de frontend que requiera parche.
+
+La prueba Playwright `owner-worker-time-tracking.e2e.spec.js` cubre ahora el
+recorrido completo en escritorio y móvil: login, panel administrativo, Mi
+fichaje, identidad laboral, entrada, salida, persistencia tras cerrar sesión,
+historial y conservación del acceso owner. Resultado: **2/2 PASS** sobre el
+gateway E2E local, usando Chrome instalado y una clave pública ficticia local.
+Las regresiones técnicas posteriores pasaron: **223/223 unitarias**, lint,
+build y `git diff --check`.
+
+La vía concreta de staging es una rama Supabase del proyecto `priteca`:
+organización `Proyectos` (`vqglgdsbnyzwggcnzpvd`), coste consultado
+`0.01344 USD/hora`. No se creó porque requiere confirmación explícita de
+coste. Tras su aprobación: crear la rama, aplicar las migraciones pendientes,
+validar Auth/RLS/Storage y configurar una Preview Vercel con variables de esa
+rama. No existe aún Preview ni backend remoto de staging.
+
+### Corrección real de vinculación PRT-005 — 03-12-2026
+
+Las comprobaciones de solo lectura sobre `yugpxenxjpjicxyznlxz` confirmaron:
+worker `180c7ae1-994d-4c0c-89b8-fe035445294f`, código `PRT-005`, revisión 2,
+identidad actual `a03f75f5-7e35-4499-902a-62f730e51ab2`, cero jornadas
+asociadas y la identidad objetivo `f0f5839f-53cb-4109-a148-ef361adda9a5`
+como miembro activo con rol `owner` en la misma organización.
+
+La sustitución no se ejecutó: no se pudo accionar de forma fiable el control
+de la sesión web autenticada de Alexis desde el automatizador disponible y no
+se utilizó SQL privilegiado para simularla ni una credencial de servicio. No
+se modificó ningún dato remoto. Estado: **VINCULACIÓN REAL PENDIENTE**; requiere
+ejecutar `set_worker_identity_with_revision` desde la sesión autenticada de
+Alexis con la revisión recién leída y verificar inmediatamente la auditoría.
+
+### Acción administrativa para corregir la cuenta vinculada — 03-12-2026
+
+Se incorporó en el módulo Trabajadores la acción **«Corregir cuenta vinculada»**.
+Utiliza exclusivamente la sesión autenticada del administrador: consulta la
+membresía activa de la cuenta destino en la organización, muestra cuenta actual,
+revisión y destino, exige confirmación explícita y llama a
+`set_worker_identity_with_revision` con la revisión esperada. Tras la operación
+recarga la ficha y la última entrada de `worker_identity_audit_log`; no crea
+cuentas, no cambia roles, no usa `service_role` y no modifica jornadas.
+
+La prueba unitaria del contrato de repositorio pasa (8/8) y la regresión técnica
+completa mantiene **223/223 unitarias**, lint, build y `git diff --check`.
+La prueba Playwright local de owner quedó pendiente en esta ejecución porque la
+fixture de sesión no mostró la navegación esperada (`Inicio`); no se ha
+contabilizado como PASS ni se ha tocado ningún dato remoto. La publicación mínima
+es frontend-only: no requiere migraciones, pero queda pendiente validarla contra
+la base de producción antes de solicitar despliegue.
+
+La fixture E2E se corrigió reaplicando el seed idempotente antes de cada ciclo:
+el 401 provenía de una credencial local no restablecida, no de la navegación.
+Con la clave pública local compatible del gateway, el recorrido específico de
+vinculación pasó **1/1**, y la regresión owner + vinculación pasó **3/3**.
+El seed se volvió a aplicar al finalizar para dejar `E2E-BASE` desvinculado.

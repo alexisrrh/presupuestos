@@ -1,5 +1,5 @@
 import { maskWorkerDocument, WORKER_STATUSES } from '../../services/workers/workerDomain.js'
-function Actions({ worker, onOpen, onArchive, onEnable, onReset, busy, supportsArchive }) {
+function Actions({ worker, onOpen, onArchive, onEnable, onReset, onLink, busy, supportsArchive }) {
   return <div className="worker-actions">
     <button disabled={busy} onClick={() => onOpen(worker)} aria-label={`Detalle de ${worker.firstName} ${worker.lastName}`}>Detalle</button>
     {supportsArchive && <button disabled={busy} onClick={() => onArchive(worker)} aria-label={`${worker.status === 'archived' ? 'Recuperar' : 'Archivar'} a ${worker.firstName} ${worker.lastName}`}>
@@ -7,9 +7,10 @@ function Actions({ worker, onOpen, onArchive, onEnable, onReset, busy, supportsA
     </button>}
     {onEnable && worker.status === 'active' && !worker.userId && <button disabled={busy} onClick={() => onEnable(worker)}>Habilitar acceso</button>}
     {onReset && worker.status === 'active' && worker.userId && <button disabled={busy} onClick={() => onReset(worker)}>Restablecer acceso</button>}
+    {onLink && worker.status === 'active' && <button disabled={busy} onClick={() => onLink(worker)}>Corregir cuenta vinculada</button>}
   </div>
 }
-export default function WorkersList({ workers, onOpen, onArchive, onEnable, onReset, busy, loading, supportsArchive = false }) {
+export default function WorkersList({ workers, onOpen, onArchive, onEnable, onReset, onLink, busy, loading, supportsArchive = false }) {
   if (loading) return <p role="status" className="worker-empty">Cargando fichas…</p>
   if (!workers.length) return <p className="worker-empty">No hay resultados. Revisa los filtros o añade una ficha.</p>
   return <>
@@ -19,7 +20,7 @@ export default function WorkersList({ workers, onOpen, onArchive, onEnable, onRe
         <tbody>{workers.map((worker) => <tr key={worker.id}>
           <td>{worker.employeeCode}</td><th scope="row">{worker.firstName} {worker.lastName}<small>{worker.position || 'Puesto pendiente'}</small></th>
           <td>{maskWorkerDocument(worker.document)}</td><td><span className="worker-tag">{WORKER_STATUSES[worker.status]}</span></td>
-          <td><Actions worker={worker} onOpen={onOpen} onArchive={onArchive} onEnable={onEnable} onReset={onReset} busy={busy} supportsArchive={supportsArchive} /></td>
+          <td><Actions worker={worker} onOpen={onOpen} onArchive={onArchive} onEnable={onEnable} onReset={onReset} onLink={onLink} busy={busy} supportsArchive={supportsArchive} /></td>
         </tr>)}</tbody>
       </table>
     </div>
@@ -27,7 +28,7 @@ export default function WorkersList({ workers, onOpen, onArchive, onEnable, onRe
       <h3>{worker.firstName} {worker.lastName}</h3>
       <p>{worker.employeeCode} · {maskWorkerDocument(worker.document)}</p>
       <p>{worker.position || 'Puesto pendiente'} · <b>{WORKER_STATUSES[worker.status]}</b></p>
-      <Actions worker={worker} onOpen={onOpen} onArchive={onArchive} onEnable={onEnable} onReset={onReset} busy={busy} supportsArchive={supportsArchive} />
+      <Actions worker={worker} onOpen={onOpen} onArchive={onArchive} onEnable={onEnable} onReset={onReset} onLink={onLink} busy={busy} supportsArchive={supportsArchive} />
     </article>)}</div>
   </>
 }

@@ -8,12 +8,13 @@ export default defineConfig({
   workers: 1,
   reporter: [['list']],
   use: {
-    baseURL: 'http://127.0.0.1:5173',
+    baseURL: globalThis.process?.env.E2E_BASE_URL || 'http://127.0.0.1:5173',
     browserName: 'chromium',
+    ...(globalThis.process?.env.E2E_CHANNEL ? { channel: globalThis.process.env.E2E_CHANNEL } : {}),
     headless: true,
     screenshot: 'only-on-failure',
   },
-  webServer: {
+  webServer: globalThis.process?.env.E2E_BASE_URL ? undefined : {
     command: 'node .local/priteca-e2e/serve-dist.mjs',
     url: 'http://127.0.0.1:5173',
     reuseExistingServer: false,

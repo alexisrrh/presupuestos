@@ -112,4 +112,27 @@ describe('repositorio Supabase de trabajadores', () => {
       },
     }])
   })
+
+  it('vincula una identidad únicamente tras comprobar su membresía y recupera la auditoría', async () => {
+    const calls = []
+    const targetUserId = 'user-daniel'
+    const client = {
+      from(table) {
+        if (table === 'organization_members') return readQuery({ data: { user_id: targetUserId, organization_id: 'org-1', role: 'owner', is_active: true }, error: null })
+        if (table === 'workers') return readQuery({ data: workerRow({ user_id: targetUserId, revision: 5 }), error: null })
+        if (table === 'worker_audit_log') return { select: () => ({ eq: () => ({ eq: () => ({ order: async () => ({ data: [], error: null }) }) }) }) }
+        if (table === 'worker_identity_audit_log') return { select: () => ({ eq: () => ({ eq: () => ({ order: () => ({ limit: async () => ({ data: [{ action: 'changed', new_user_id: targetUserId }], error: null }) }) }) }) }) }
+        throw new Error(`Tabla no esperada: ${table}`)
+      },
+      async rpc(name, args) {
+        calls.push({ name, args })
+        return { data: workerRow({ user_id: targetUserId, revision: 5 }), error: null }
+      },
+    }
+    const repository = createSupabaseWorkerRepository({ client, organizationId: 'org-1' })
+    const result = await repository.linkIdentity('worker-1', targetUserId, 'Corrección de vinculación', { expectedRevision: 4 })
+    expect(result.membership).toMatchObject({ role: 'owner', is_active: true })
+    expect(result.audit).toMatchObject({ action: 'changed', new_user_id: targetUserId })
+    expect(calls).toEqual([{ name: 'set_worker_identity_with_revision', args: { p_worker_id: 'worker-1', p_expected_revision: 4, p_target_user_id: targetUserId, p_reason: 'Corrección de vinculación' } }])
+  })
 })
