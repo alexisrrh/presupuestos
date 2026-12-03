@@ -504,7 +504,7 @@ function App() {
             pdfGeneratingId={pdfGeneratingId}
           />
         ) : (
-          <OperationsDashboard membership={membership.membership} onNavigate={handleNavigate} />
+          <OperationsDashboard membership={membership.membership} userId={session?.user?.id} onNavigate={handleNavigate} />
         )}
       </AppLayout>
       <Toast message={toast?.message} type={toast?.type} />

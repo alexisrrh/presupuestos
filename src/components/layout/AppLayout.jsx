@@ -18,6 +18,7 @@ function AppLayout({
   saveStatus,
 }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
 
   const handleNavigate = (page) => {
     onNavigate(page)
@@ -34,6 +35,8 @@ function AppLayout({
           logoSrc={companySettings?.logo}
           onNavigate={handleNavigate}
           membership={membership}
+          isCollapsed={isSidebarCollapsed}
+          onToggleCollapsed={() => setIsSidebarCollapsed((current) => !current)}
         />
 
         {isSidebarOpen && (
@@ -45,7 +48,7 @@ function AppLayout({
           />
         )}
 
-        <div className="flex min-w-0 flex-1 flex-col lg:pl-72">
+        <div className={`flex min-w-0 flex-1 flex-col ${isSidebarCollapsed ? 'lg:pl-[5.25rem]' : 'lg:pl-72'}`}>
           <div className="sticky top-0 z-20 border-b border-[#d8dfdb] bg-white/95 backdrop-blur lg:hidden">
             <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:hidden">
               <button

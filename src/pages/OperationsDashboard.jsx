@@ -22,7 +22,7 @@ function countQuery(table, organizationId, extra = {}) {
   return query
 }
 
-export default function OperationsDashboard({ membership, onNavigate }) {
+export default function OperationsDashboard({ membership, userId, onNavigate }) {
   const [state, setState] = useState({ status: 'loading', counts: {} })
 
   useEffect(() => {
@@ -35,7 +35,8 @@ export default function OperationsDashboard({ membership, onNavigate }) {
       countQuery('work_sessions', organizationId, { status: 'open' }),
       countQuery('work_session_correction_requests', organizationId, { status: 'pending' }),
       countQuery('works', organizationId, { status: 'active' }),
-    ]).then(([workers, sessions, incidents, works]) => {
+      userId ? supabase.from('workers').select('id', { count: 'exact', head: true }).eq('organization_id', organizationId).eq('user_id', userId).eq('status', 'active') : Promise.resolve({ count: 0 }),
+    ]).then(([workers, sessions, incidents, works, ownWorker]) => {
       if (!active) return
       setState({
         status: 'ready',
@@ -44,12 +45,13 @@ export default function OperationsDashboard({ membership, onNavigate }) {
           openSessions: sessions.count || 0,
           incidents: incidents.count || 0,
           works: works.count || 0,
+          ownWorker: ownWorker.count || 0,
         },
       })
     }).catch(() => { if (active) setState({ status: 'error', counts: {} }) })
 
     return () => { active = false }
-  }, [membership?.organization_id])
+  }, [membership?.organization_id, userId])
 
   const counts = state.counts
   const needsAttention = (counts.openSessions || 0) + (counts.incidents || 0)
@@ -63,6 +65,7 @@ export default function OperationsDashboard({ membership, onNavigate }) {
           <p className="mt-3 text-base leading-7 text-[#60706a]">PRITECA prepara el trabajo y te muestra primero lo que necesita una revisión. Elige una tarea para continuar.</p>
         </div>
         <div className="mt-6 flex flex-wrap gap-3">
+          {counts.ownWorker > 0 && <button type="button" onClick={() => onNavigate('time-tracking')} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--brand-orange)] px-4 text-sm font-bold text-white shadow-sm transition hover:brightness-95 focus:outline-none focus:ring-2 focus:ring-[var(--brand-orange)] focus:ring-offset-2">Mi fichaje <Clock3 size={17} aria-hidden="true" /></button>}
           <button type="button" onClick={() => onNavigate('workers')} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--brand-navy)] px-4 text-sm font-bold text-white shadow-sm transition hover:bg-[var(--brand-navy-dark)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-navy)] focus:ring-offset-2">Revisar personal <ArrowRight size={17} aria-hidden="true" /></button>
           <button type="button" aria-label="Consultar turnos" onClick={() => onNavigate('work-sessions')} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#cbd8d2] bg-white px-4 text-sm font-bold text-[var(--brand-navy)] transition hover:bg-[#f4f8f6] focus:outline-none focus:ring-2 focus:ring-[var(--brand-navy)] focus:ring-offset-2">Ver jornadas <CalendarClock size={17} aria-hidden="true" /></button>
         </div>
@@ -72,8 +75,8 @@ export default function OperationsDashboard({ membership, onNavigate }) {
         <div className="flex items-start gap-3">
           {needsAttention ? <AlertTriangle className="mt-0.5 text-[#a66a00]" aria-hidden="true" /> : <CheckCircle2 className="mt-0.5 text-[#16734e]" aria-hidden="true" />}
           <div>
-            <h2 id="attention-title" className="font-semibold text-[#111827]">{needsAttention ? `${needsAttention} elemento${needsAttention === 1 ? '' : 's'} necesita${needsAttention === 1 ? '' : 'n'} atención` : 'Todo está al día'}</h2>
-            <p className="mt-1 text-sm leading-6 text-[#60706a]">{needsAttention ? 'Revisa las jornadas abiertas y las incidencias antes de cerrar el día.' : 'No hay incidencias pendientes con los datos disponibles.'}</p>
+          <h2 id="attention-title" className="font-semibold text-[#111827]">{needsAttention ? `${needsAttention} elemento${needsAttention === 1 ? '' : 's'} necesita${needsAttention === 1 ? '' : 'n'} atención` : 'Sin excepciones en las fuentes consultadas'}</h2>
+            <p className="mt-1 text-sm leading-6 text-[#60706a]">{needsAttention ? 'Revisa las jornadas abiertas y las incidencias antes de cerrar el día.' : 'Se han consultado jornadas abiertas e incidencias de corrección. Revisa el resto de módulos cuando corresponda.'}</p>
           </div>
         </div>
       </section>
