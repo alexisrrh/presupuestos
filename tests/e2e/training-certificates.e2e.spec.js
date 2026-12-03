@@ -1,5 +1,6 @@
 /* global Buffer */
 import { expect, test } from '@playwright/test'
+import { captureScreenshot } from './helpers/capture.js'
 
 const owner = { email: 'owner.e2e@example.test', password: 'E2e-Owner-Password-2026!' }
 const employee = { email: 'employee.e2e@example.test', password: 'E2e-Employee-Password-2026!' }
@@ -11,12 +12,12 @@ async function login(page, credentials) {
   await page.getByRole('button', { name: 'Iniciar sesion' }).click()
 }
 
-test('formación: empleado sube y owner revisa un certificado', async ({ page }) => {
+test('formación: empleado sube y owner revisa un certificado', async ({ page }, testInfo) => {
   const course = `Curso E2E ${Date.now()}`
   await login(page, employee)
   await page.getByRole('button', { name: 'Documentos', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Mis documentos' })).toBeVisible()
-  await page.screenshot({ path: '/evidence/training-certificates-employee.png', fullPage: true })
+  await captureScreenshot(page, testInfo, 'training-certificates-employee.png')
   await page.getByLabel('Nombre visible').fill(course)
   await page.getByLabel('Nombre del curso').fill('Prevención ficticia')
   await page.getByLabel('Centro formador').fill('Centro E2E')
@@ -38,5 +39,5 @@ test('formación: empleado sube y owner revisa un certificado', async ({ page })
   await adminPage.locator('article').filter({ hasText: course }).first().getByRole('button', { name: 'Validar' }).click()
   await expect(certificate.getByText(/Validado/)).toBeVisible()
   await expect(certificate.getByRole('button', { name: `Descargar ${course}` })).toBeEnabled()
-  await adminPage.screenshot({ path: '/evidence/training-certificates-admin-reviewed.png', fullPage: true })
+  await captureScreenshot(adminPage, testInfo, 'training-certificates-admin-reviewed.png')
 })

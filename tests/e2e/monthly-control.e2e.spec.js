@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { captureScreenshot } from './helpers/capture.js'
 
 const admin = { email: 'admin.e2e@example.test', password: 'E2e-Admin-Password-2026!' }
 
@@ -11,7 +12,7 @@ async function signIn(page) {
 }
 
 test.describe('CM-2 Control mensual', () => {
-  test('admin abre el panel y ve el periodo actual sin formularios salariales', async ({ page }) => {
+  test('admin abre el panel y ve el periodo actual sin formularios salariales', async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await signIn(page)
     await page.getByRole('button', { name: 'Control mensual', exact: true }).click()
@@ -24,17 +25,18 @@ test.describe('CM-2 Control mensual', () => {
     await page.keyboard.press('Escape')
     await expect(page.getByRole('dialog')).toBeHidden()
     await expect(page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).resolves.toBe(true)
-    await page.screenshot({ path: '/evidence/cm2-control-mensual-1440.png', fullPage: true })
+    await captureScreenshot(page, testInfo, 'cm2-control-mensual-1440.png')
   })
 
   for (const width of [360, 375, 390, 430]) {
-    test(`${width}px: panel sin desplazamiento horizontal`, async ({ page }) => {
+    test(`${width}px: panel sin desplazamiento horizontal`, async ({ page }, testInfo) => {
       await page.setViewportSize({ width, height: width === 360 ? 800 : width === 375 ? 812 : width === 390 ? 844 : 932 })
       await signIn(page)
-      await page.getByRole('navigation', { name: 'Navegacion móvil' }).getByRole('button', { name: 'Control mensual' }).click()
+      await page.getByRole('navigation', { name: 'Navegacion móvil' }).getByRole('button', { name: 'Más' }).click()
+      await page.locator('section[aria-label="Más secciones"]').getByRole('button', { name: 'Control mensual' }).click()
       await expect(page.getByRole('heading', { name: 'Control mensual' })).toBeVisible()
       await expect(page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).resolves.toBe(true)
-      await page.screenshot({ path: `/evidence/cm2-control-mensual-${width}.png`, fullPage: true })
+      await captureScreenshot(page, testInfo, `cm2-control-mensual-${width}.png`)
     })
   }
 })

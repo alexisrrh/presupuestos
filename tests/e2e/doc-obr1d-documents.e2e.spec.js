@@ -46,7 +46,8 @@ test.describe('DOC-OBR-1D documentos de obra', () => {
   test('la vista móvil mantiene el expediente sin desbordamiento', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await login(page)
-    await page.getByRole('navigation', { name: 'Navegacion móvil' }).getByRole('button', { name: 'Obras' }).click()
+    await page.getByRole('navigation', { name: 'Navegacion móvil' }).getByRole('button', { name: 'Más' }).click()
+    await page.locator('section[aria-label="Más secciones"]').getByRole('button', { name: 'Obras' }).click()
     await expect(page.getByRole('heading', { name: 'Obras' })).toBeVisible()
     await expect(page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).resolves.toBe(true)
   })

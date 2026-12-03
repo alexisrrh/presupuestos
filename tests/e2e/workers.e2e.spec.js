@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import process from 'node:process'
+import { captureScreenshot } from './helpers/capture.js'
 
 const users = {
   owner: { email: 'owner.e2e@example.test', password: 'E2e-Owner-Password-2026!' },
@@ -29,7 +30,9 @@ async function signIn(page, user) {
 
 async function openWorkers(page, { mobile = false } = {}) {
   if (mobile) {
-    await page.getByRole('navigation', { name: 'Navegacion móvil' }).getByRole('button', { name: 'Trabajadores' }).click()
+    const navigation = page.getByRole('navigation', { name: 'Navegacion móvil' })
+    await navigation.getByRole('button', { name: 'Más' }).click()
+    await page.locator('section[aria-label="Más secciones"]').getByRole('button', { name: 'Trabajadores' }).click()
   } else {
     await page.getByRole('button', { name: 'Trabajadores' }).click()
   }
@@ -104,14 +107,14 @@ test('RLS real: employee no accede al panel y owner de B no ve trabajadores de A
   await otherContext.close()
 })
 
-test('employee: entrada, recarga, salida y persistencia real de jornada', async ({ page }) => {
+test('employee: entrada, recarga, salida y persistencia real de jornada', async ({ page }, testInfo) => {
   await signIn(page, users.employee)
   await expect(page.getByRole('heading', { name: 'Fichaje' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Registrar entrada' })).toBeVisible()
   await page.getByRole('button', { name: 'Registrar entrada' }).click()
   await expect(page.getByRole('status')).toContainText('Entrada registrada.')
   await expect(page.getByRole('button', { name: 'Registrar salida' })).toBeVisible()
-  await page.screenshot({ path: '/evidence/time-tracking-open.png', fullPage: true })
+  await captureScreenshot(page, testInfo, 'time-tracking-open.png')
   await page.reload()
   await expect(page.getByRole('button', { name: 'Registrar salida' })).toBeVisible()
   await page.getByRole('button', { name: 'Registrar salida' }).click()
@@ -119,10 +122,10 @@ test('employee: entrada, recarga, salida y persistencia real de jornada', async 
   await page.reload()
   await expect(page.getByRole('button', { name: 'Registrar entrada' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Últimas jornadas' }).locator('..')).toContainText('Finalizada')
-  await page.screenshot({ path: '/evidence/time-tracking-closed-history.png', fullPage: true })
+  await captureScreenshot(page, testInfo, 'time-tracking-closed-history.png')
 })
 
-test('fichaje: una respuesta perdida se recupera desde PostgreSQL sin repetir la entrada', async ({ page }) => {
+test('fichaje: una respuesta perdida se recupera desde PostgreSQL sin repetir la entrada', async ({ page }, testInfo) => {
   await signIn(page, users.employee)
   await expect(page.getByRole('button', { name: 'Registrar entrada' })).toBeVisible()
 
@@ -134,7 +137,7 @@ test('fichaje: una respuesta perdida se recupera desde PostgreSQL sin repetir la
   })
   await page.getByRole('button', { name: 'Registrar entrada' }).click()
   await expect(page.getByRole('alert')).toContainText('No se pudo confirmar el resultado')
-  await page.screenshot({ path: '/evidence/time-tracking-pending-verification.png', fullPage: true })
+  await captureScreenshot(page, testInfo, 'time-tracking-pending-verification.png')
 
   await page.unroute('**/rest/v1/rpc/clock_in_current_worker')
   await page.getByRole('button', { name: 'Actualizar estado' }).click()
@@ -232,14 +235,14 @@ for (const viewport of [
   { width: 390, height: 844 },
   { width: 430, height: 932 },
 ]) {
-  test(`fichaje móvil ${viewport.width}×${viewport.height}: jornada sin desplazamiento horizontal`, async ({ browser }) => {
+  test(`fichaje móvil ${viewport.width}×${viewport.height}: jornada sin desplazamiento horizontal`, async ({ browser }, testInfo) => {
     const context = await browser.newContext({ viewport })
     const page = await context.newPage()
     await signIn(page, users.employee)
     await expect(page.getByRole('heading', { name: 'Fichaje' })).toBeVisible()
     await expect(page.getByRole('button', { name: /Registrar (entrada|salida)/ })).toBeVisible()
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
-    await page.screenshot({ path: `/evidence/time-tracking-${viewport.width}x${viewport.height}.png`, fullPage: true })
+    await captureScreenshot(page, testInfo, `time-tracking-${viewport.width}x${viewport.height}.png`)
     await context.close()
   })
 }
@@ -362,22 +365,22 @@ test('administración: empleado no ve jornadas y una respuesta perdida no comuni
   await page.unroute('**/rest/v1/rpc/admin_update_work_session_with_revision')
 })
 
-test('escritorio: la navegación inferior móvil no duplica el menú lateral', async ({ page }) => {
+test('escritorio: la navegación inferior móvil no duplica el menú lateral', async ({ page }, testInfo) => {
   await signIn(page, users.owner)
   await expect(page.getByRole('button', { name: 'Trabajadores' })).toBeVisible()
   await openWorkers(page)
   await expect(page.getByRole('navigation', { name: 'Navegacion móvil' })).toBeHidden()
-  await page.screenshot({ path: '/evidence/workers-desktop.png', fullPage: true })
+  await captureScreenshot(page, testInfo, 'workers-desktop.png')
 })
 
-test('móvil 390×844: listado y detalle de jornadas no desbordan', async ({ browser }) => {
+test('móvil 390×844: listado y detalle de jornadas no desbordan', async ({ browser }, testInfo) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } })
   const page = await context.newPage()
   await signIn(page, users.owner)
   await openWorkSessions(page, { mobile: true })
   await expect(page.getByRole('navigation', { name: 'Navegacion móvil' })).toBeVisible()
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
-  await page.screenshot({ path: '/evidence/work-sessions-390x844.png', fullPage: true })
+  await captureScreenshot(page, testInfo, 'work-sessions-390x844.png')
   await context.close()
 })
 
@@ -387,7 +390,7 @@ for (const viewport of [
   { width: 390, height: 844 },
   { width: 430, height: 932 },
 ]) {
-  test(`móvil ${viewport.width}×${viewport.height}: trabajadores sin desplazamiento horizontal`, async ({ browser }) => {
+  test(`móvil ${viewport.width}×${viewport.height}: trabajadores sin desplazamiento horizontal`, async ({ browser }, testInfo) => {
     const context = await browser.newContext({ viewport })
     const page = await context.newPage()
     await signIn(page, users.owner)
@@ -395,7 +398,7 @@ for (const viewport of [
     await expect(page.getByRole('navigation', { name: 'Navegacion móvil' })).toBeVisible()
     await expect(page.locator('.worker-mobile-cards')).toBeVisible()
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
-    await page.screenshot({ path: `/evidence/workers-${viewport.width}x${viewport.height}.png`, fullPage: true })
+    await captureScreenshot(page, testInfo, `workers-${viewport.width}x${viewport.height}.png`)
     await context.close()
   })
 }

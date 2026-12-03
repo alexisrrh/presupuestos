@@ -1,5 +1,6 @@
 /* global Buffer */
 import { expect, test } from '@playwright/test'
+import { captureScreenshot } from './helpers/capture.js'
 
 const owner = { email: 'owner.e2e@example.test', password: 'E2e-Owner-Password-2026!' }
 const employee = { email: 'employee.e2e@example.test', password: 'E2e-Employee-Password-2026!' }
@@ -71,14 +72,14 @@ test.describe('3A.2 documentos', () => {
     await expect(page.getByRole('alert')).toContainText('Solo se admiten PDF, JPG o PNG')
   })
 
-  test('capturas responsive de documentos', async ({ page }) => {
+  test('capturas responsive de documentos', async ({ page }, testInfo) => {
     await page.goto('/')
     await login(page, owner)
     await page.getByRole('button', { name: 'Documentos' }).first().click()
     await expect(page.getByRole('heading', { name: 'Documentos y expediente' })).toBeVisible()
     for (const [width, height] of [[360, 800], [375, 812], [390, 844], [430, 932], [1440, 900]]) {
       await page.setViewportSize({ width, height })
-      await page.screenshot({ path: `evidence/phase3a2-documents-${width}x${height}.png`, fullPage: true })
+      await captureScreenshot(page, testInfo, `phase3a2-documents-${width}x${height}.png`)
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
     }
   })

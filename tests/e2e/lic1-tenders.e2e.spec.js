@@ -41,7 +41,8 @@ test('owner crea, busca, edita y archiva un expediente', async ({ page }) => {
 test('navegación móvil muestra Licitaciones sin desbordamiento', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await signIn(page)
-  await page.getByRole('navigation', { name: 'Navegacion móvil' }).getByRole('button', { name: 'Licitaciones' }).click()
+  await page.getByRole('navigation', { name: 'Navegacion móvil' }).getByRole('button', { name: 'Más' }).click()
+  await page.locator('section[aria-label="Más secciones"]').getByRole('button', { name: 'Licitaciones' }).click()
   await expect(page.getByRole('heading', { name: 'Licitaciones' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBeTruthy()
 })

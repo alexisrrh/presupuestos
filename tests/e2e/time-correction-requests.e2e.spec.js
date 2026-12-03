@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { captureScreenshot } from './helpers/capture.js'
 
 const users = {
   admin: { email: 'admin.e2e@example.test', password: 'E2e-Admin-Password-2026!' },
@@ -18,7 +19,7 @@ async function signIn(page, user) {
   await expect(page.locator('h1, h2').filter({ hasText: /Buenos días|Centro de operaciones|Fichaje|Presupuestos|Trabajadores|Jornadas|Control mensual|Licitaciones|Obras|Documentos/i }).first()).toBeVisible()
 }
 
-test('2F: empleado solicita y administrador resuelve un fichaje olvidado', async ({ browser }) => {
+test('2F: empleado solicita y administrador resuelve un fichaje olvidado', async ({ browser }, testInfo) => {
   const employeeContext = await browser.newContext()
   const employeePage = await employeeContext.newPage()
   await signIn(employeePage, users.employee)
@@ -52,7 +53,7 @@ test('2F: empleado solicita y administrador resuelve un fichaje olvidado', async
 
   await signIn(employeePage, users.employee)
   await expect(employeePage.getByText('Aprobada')).toBeVisible()
-  await employeePage.screenshot({ path: '/evidence/phase2f-employee-approved.png', fullPage: true })
+  await captureScreenshot(employeePage, testInfo, 'phase2f-employee-approved.png')
   await employeeContext.close()
   await adminContext.close()
 })
@@ -83,7 +84,7 @@ for (const viewport of [
   { width: 390, height: 844 },
   { width: 430, height: 932 },
 ]) {
-  test(`2F móvil ${viewport.width}×${viewport.height}: solicitud sin desbordamiento`, async ({ browser }) => {
+  test(`2F móvil ${viewport.width}×${viewport.height}: solicitud sin desbordamiento`, async ({ browser }, testInfo) => {
     const context = await browser.newContext({ viewport })
     const page = await context.newPage()
     await signIn(page, users.employee)
@@ -92,7 +93,7 @@ for (const viewport of [
     await page.getByRole('button', { name: 'Continuar' }).click()
     await expect(page.getByLabel('Entrada propuesta')).toBeVisible()
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
-    await page.screenshot({ path: `/evidence/phase2f-request-${viewport.width}x${viewport.height}.png`, fullPage: true })
+    await captureScreenshot(page, testInfo, `phase2f-request-${viewport.width}x${viewport.height}.png`)
     await context.close()
   })
 }

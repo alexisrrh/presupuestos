@@ -51,7 +51,7 @@ function Sidebar({ activePage, companyName = COMPANY_NAME, isOpen, logoSrc, onNa
           </button>
         </div>
 
-        <nav className={`min-h-0 flex-1 space-y-1 overflow-y-auto py-5 ${isCollapsed ? 'px-3' : 'px-4'}`} aria-label="Navegación principal">
+        <nav className={`min-h-0 flex-1 space-y-1 overflow-y-auto py-5 ${isCollapsed ? 'px-3' : 'px-4'}`} aria-label="Navegacion principal">
           <button type="button" aria-current={activePage === 'dashboard' ? 'page' : undefined} className={`mb-3 flex w-full items-center rounded-md py-3 text-left text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-white/70 focus:ring-offset-2 focus:ring-offset-[#111827] ${isCollapsed ? 'justify-center px-0' : 'gap-3 px-3'} ${activePage === 'dashboard' ? 'bg-[var(--brand-orange)] text-white' : 'text-white/85 hover:bg-white/10 hover:text-white'}`} onClick={() => onNavigate('dashboard')} title={isCollapsed ? 'Inicio' : undefined}><Home size={19} aria-hidden="true" />{!isCollapsed && <span>Inicio</span>}</button>
           {visibleGroups.map((group) => {
             return <details key={group.label} open={!isCollapsed} className="group/section">

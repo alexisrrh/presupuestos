@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { captureScreenshot } from './helpers/capture.js'
 
 const users = {
   admin: { email: 'admin.e2e@example.test', password: 'E2e-Admin-Password-2026!' },
@@ -18,7 +19,7 @@ async function signIn(page, user) {
   await expect(page.locator('h1, h2').filter({ hasText: /Buenos días|Centro de operaciones|Fichaje|Presupuestos|Trabajadores|Jornadas|Control mensual|Licitaciones|Obras|Documentos/i }).first()).toBeVisible()
 }
 
-test('2G: panel administrativo resume trabajadores y calendario sin clasificar días vacíos', async ({ page }) => {
+test('2G: panel administrativo resume trabajadores y calendario sin clasificar días vacíos', async ({ page }, testInfo) => {
   await signIn(page, users.admin)
   await page.getByRole('navigation', { name: 'Navegacion principal' }).getByRole('button', { name: 'Jornadas', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Jornadas', exact: true })).toBeVisible()
@@ -35,7 +36,7 @@ test('2G: panel administrativo resume trabajadores y calendario sin clasificar d
   const calendarDay = page.locator('[aria-labelledby="workers-calendar-title"] .grid.grid-cols-7 button').first()
   await calendarDay.click()
   await expect(page.getByText('Sin registro para esta fecha', { exact: false }).last()).toBeVisible()
-  await page.screenshot({ path: '/evidence/phase2g-admin-desktop.png', fullPage: true })
+  await captureScreenshot(page, testInfo, 'phase2g-admin-desktop.png')
 })
 
 test('2G: jornada excepcionalmente corta exige confirmación explícita', async ({ page }) => {
@@ -58,7 +59,7 @@ test('2G: jornada excepcionalmente corta exige confirmación explícita', async 
 
 test.describe('2G móvil', () => {
   for (const width of [360, 375, 390, 430]) {
-    test(`${width}px: fichaje y perfil sin desbordamiento`, async ({ page }) => {
+    test(`${width}px: fichaje y perfil sin desbordamiento`, async ({ page }, testInfo) => {
       await page.setViewportSize({ width, height: width === 360 ? 800 : width === 375 ? 812 : width === 390 ? 844 : 932 })
       await signIn(page, users.employee)
       await expect(page.getByRole('heading', { name: 'Fichaje', exact: true })).toBeVisible()
@@ -71,7 +72,7 @@ test.describe('2G móvil', () => {
       expect(navigationBox).not.toBeNull()
       expect(passwordBox.y + passwordBox.height).toBeLessThanOrEqual(navigationBox.y)
       await expect(page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).resolves.toBe(true)
-      await page.screenshot({ path: `/evidence/phase2g-worker-${width}.png`, fullPage: true })
+      await captureScreenshot(page, testInfo, `phase2g-worker-${width}.png`)
     })
   }
 })
