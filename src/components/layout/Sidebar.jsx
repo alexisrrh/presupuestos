@@ -7,9 +7,11 @@ import {
 
 const navigationGroups = [
   { label: 'Personal', items: [{ id: 'time-tracking', label: 'Mi fichaje', icon: Clock3 }, { id: 'workers', label: 'Trabajadores', icon: Users }, { id: 'documents', label: 'Documentos', icon: FileText }] },
+  { label: 'Jornada', items: [{ id: 'work-sessions', label: 'Jornadas', icon: CalendarClock }, { id: 'work-reports', label: 'Informes', icon: BarChart3 }, { id: 'monthly-control', label: 'Control mensual', icon: ClipboardList }] },
+  { label: 'Tareas', items: [{ id: 'incidents', label: 'Incidencias', icon: AlertCircle }, { id: 'labor-alerts', label: 'Alertas de personal', icon: AlertTriangle }] },
   { label: 'Obras', items: [{ id: 'tenders', label: 'Licitaciones', icon: Gavel }, { id: 'works', label: 'Obras', icon: HardHat }] },
   { label: 'Presupuestos', items: [{ id: 'new-budget', label: 'Nuevo presupuesto', icon: FilePlus2 }, { id: 'budgets', label: 'Presupuestos', icon: Files }] },
-  { label: 'Administración', items: [{ id: 'work-sessions', label: 'Jornadas', icon: CalendarClock }, { id: 'incidents', label: 'Incidencias', icon: AlertCircle }, { id: 'labor-alerts', label: 'Alertas de personal', icon: AlertTriangle }, { id: 'work-reports', label: 'Informes', icon: BarChart3 }, { id: 'monthly-control', label: 'Control mensual', icon: ClipboardList }, { id: 'settings', label: 'Configuración', icon: Settings }] },
+  { label: 'Administración', items: [{ id: 'settings', label: 'Configuración', icon: Settings }] },
 ]
 
 function Sidebar({ activePage, companyName = COMPANY_NAME, isOpen, logoSrc, onNavigate, membership, isCollapsed, onToggleCollapsed }) {
