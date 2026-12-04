@@ -211,7 +211,7 @@ test('fichaje: cerrar sesión elimina datos del trabajador anterior', async ({ p
   await page.getByRole('button', { name: 'Actualizar jornada' }).click()
   await page.getByRole('button', { name: 'Cerrar sesión' }).click()
   await signIn(page, users.ownerB)
-  await page.getByRole('button', { name: 'Mi fichaje' }).click()
+  await page.getByRole('navigation', { name: 'Navegacion principal' }).getByRole('button', { name: 'Mi fichaje' }).click()
   await expectEmployeeReady(page, 'Registrar entrada')
   await expect(page.getByText('Externo E2E')).toBeVisible()
   await expect(page.getByText('Empleado E2E')).toHaveCount(0)

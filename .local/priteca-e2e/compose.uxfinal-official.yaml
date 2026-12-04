@@ -1,0 +1,65 @@
+services:
+  db:
+    container_name: priteca-uxfinal-official-db
+    volumes:
+      - ../priteca-storage-baseline-official/docker/volumes/db/realtime.sql:/docker-entrypoint-initdb.d/migrations/99-realtime.sql:ro
+      - ../priteca-storage-baseline-official/docker/volumes/db/webhooks.sql:/docker-entrypoint-initdb.d/init-scripts/98-webhooks.sql:ro
+      - ../priteca-storage-baseline-official/docker/volumes/db/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
+      - ../priteca-storage-baseline-official/docker/volumes/db/jwt.sql:/docker-entrypoint-initdb.d/init-scripts/99-jwt.sql:ro
+      - ../priteca-storage-baseline-official/docker/volumes/db/_supabase.sql:/docker-entrypoint-initdb.d/migrations/97-_supabase.sql:ro
+      - ../priteca-storage-baseline-official/docker/volumes/db/logs.sql:/docker-entrypoint-initdb.d/migrations/99-logs.sql:ro
+      - ../priteca-storage-baseline-official/docker/volumes/db/pooler.sql:/docker-entrypoint-initdb.d/migrations/99-pooler.sql:ro
+      - priteca-uxfinal-official-20261204-db-data:/var/lib/postgresql/data
+      - priteca-uxfinal-official-20261204-db-config:/etc/postgresql-custom
+    networks: !override [uxfinal_official]
+  auth:
+    container_name: priteca-uxfinal-official-auth
+    networks: !override [uxfinal_official]
+  rest:
+    container_name: priteca-uxfinal-official-rest
+    networks: !override [uxfinal_official]
+  storage:
+    container_name: priteca-uxfinal-official-storage
+    volumes:
+      - priteca-uxfinal-official-20261204-storage-data:/var/lib/storage
+    networks: !override [uxfinal_official]
+  imgproxy:
+    container_name: priteca-uxfinal-official-imgproxy
+    volumes:
+      - priteca-uxfinal-official-20261204-storage-data:/var/lib/storage
+    networks: !override [uxfinal_official]
+  functions:
+    container_name: priteca-uxfinal-official-functions
+    networks: !override [uxfinal_official]
+  priteca-e2e:
+    container_name: priteca-uxfinal-official-runner
+    networks: !override [uxfinal_official]
+  api-gw:
+    container_name: priteca-uxfinal-official-gateway
+    depends_on: !override {}
+    ports: !override
+      - target: 8000
+        published: "54331"
+        host_ip: 127.0.0.1
+        protocol: tcp
+        mode: ingress
+    networks: !override
+      uxfinal_official:
+        aliases: [kong, envoy, api-gw]
+      localhost_edge: {}
+
+networks:
+  default: !reset null
+  uxfinal_official:
+    name: priteca-uxfinal-official-20261204-net
+    internal: true
+  localhost_edge:
+    name: priteca-uxfinal-official-20261204-edge
+
+volumes:
+  priteca-uxfinal-official-20261204-db-data:
+    name: priteca-uxfinal-official-20261204-db-data
+  priteca-uxfinal-official-20261204-db-config:
+    name: priteca-uxfinal-official-20261204-db-config
+  priteca-uxfinal-official-20261204-storage-data:
+    name: priteca-uxfinal-official-20261204-storage-data

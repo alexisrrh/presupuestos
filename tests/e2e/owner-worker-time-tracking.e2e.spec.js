@@ -16,7 +16,7 @@ async function exerciseOwnerWorker(page) {
   page.on('dialog', async (dialog) => { await dialog.accept() })
   const mobileClock = page.getByLabel('Fichar')
   if (await mobileClock.isVisible().catch(() => false)) await mobileClock.click()
-  else await page.getByRole('button', { name: 'Mi fichaje' }).click()
+  else await page.getByRole('navigation', { name: 'Navegacion principal' }).getByRole('button', { name: 'Mi fichaje' }).click()
   await expect(page.getByRole('heading', { name: 'Fichaje' })).toBeVisible()
   await expect(page.getByText('Owner Trabajador')).toBeVisible()
 
