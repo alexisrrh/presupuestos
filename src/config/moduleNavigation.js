@@ -18,7 +18,7 @@ export const moduleNavigation = [
     label: 'Obras',
     description: 'Obras, equipos y documentación de ejecución.',
     icon: HardHat,
-    items: [{ id: 'works', label: 'Gestión de obras', description: 'Crear y seguir obras.', icon: HardHat }, { id: 'documents', label: 'Documentos de obra', description: 'Consultar documentación vinculada.', icon: FileText }],
+    items: [{ id: 'works', label: 'Gestión de obras', description: 'Crear y seguir obras.', icon: HardHat }, { id: 'works-documents', target: 'works', label: 'Documentos de obra', description: 'Consultar documentación vinculada.', icon: FileText }],
   },
   {
     id: 'module-tenders',
