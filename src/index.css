@@ -39,3 +39,7 @@ button,
 input {
   font: inherit;
 }
+
+/* Employee controls keep their own type hierarchy despite the base font reset. */
+.employee-clock-action { font-size: 1.0625rem; font-weight: 700; }
+.employee-nav-button { font-size: 0.75rem; font-weight: 600; }

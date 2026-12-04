@@ -6,8 +6,8 @@ const CSV_COLUMNS = [
   ['period', 'Periodo'],
   ['worker', 'Trabajador'],
   ['worker_id', 'Identificador interno'],
-  ['registered_days', 'Días con jornada registrada'],
-  ['registered_hours', 'Horas registradas'],
+  ['registered_days', 'Días con entrada registrada'],
+  ['registered_hours', 'Tiempo entre fichajes (sin descontar pausas)'],
   ['incomplete_sessions', 'Jornadas incompletas'],
   ['pending_incidents', 'Incidencias pendientes'],
   ['draft_status', 'Estado del borrador'],
@@ -118,7 +118,7 @@ export async function downloadMonthlyControlPdf(rows, period, filename = 'contro
     headStyles: { fillColor: [23, 79, 70] },
     didDrawPage: () => {
       doc.setFontSize(8)
-      doc.text('Datos registrados y estimaciones autorizadas; no constituye una nómina oficial.', 14, 200)
+      doc.text('El tiempo entre fichajes no descuenta pausas ni equivale a horas netas de nómina.', 14, 200)
     },
   })
   const blob = doc.output('blob')

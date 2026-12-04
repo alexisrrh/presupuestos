@@ -492,7 +492,7 @@ function App() {
         ) : activePage === 'works' ? (
           <Works membership={membership.membership} />
         ) : activePage === 'time-tracking' ? (
-          <EmployeeArea user={user} onSignOut={handleSignOut} />
+          <EmployeeArea user={user} onSignOut={handleSignOut} onBackToOperations={() => handleNavigate('dashboard')} />
         ) : activePage === 'budgets' ? (
           <Dashboard
             budgets={budgets}

@@ -1884,3 +1884,57 @@ La validación de navegación se adaptó a la nueva jerarquía (incluidos owner,
 admin y employee), con capturas reales a 360, 390, 430, 768 y 1440 px y sin
 desbordamiento horizontal. La suite integral local aislada quedó en **78/78
 Playwright PASS**, junto con 224/224 unitarias, lint, build y `git diff --check`.
+
+### Mi fichaje: propuesta de interfaz y salida olvidada (04-12-2026)
+
+- Cambio preparado en copia de revisión a partir de `60ea9d8`, sin desplegar ni cambiar Supabase, permisos, RPC, cron ni datos reales. Tarjeta de fichaje con paleta y marca existentes, un solo botón de mutación, recuperación explícita si el resultado no pudo confirmarse e historial en Jornadas.
+- «Salí antes» reutiliza la solicitud existente de salida olvidada y la jornada vinculada, conserva la entrada exacta del servidor y no cambia la jornada por enviar la solicitud. Se distingue hora solicitada de hora de envío. Los campos locales de correcciones se interpretan en Europe/Madrid y no se inventa una hora en un cambio estacional ambiguo.
+- Validación de esta copia: 226 unitarias, lint, build y diff check. Prueba en Chromium de la app con respuestas simuladas a 360, 390 y 1440 px, incluyendo fallo anterior a guardar, respuesta perdida posterior sin segunda mutación, entrada, salida y envío de corrección para las 17:00 desde un navegador en UTC, conservando la entrada y dejando la jornada abierta. No se repitió la suite integral con Supabase aislado ni se probó la aprobación de la solicitud contra PostgreSQL en esta copia.
+- Siguiente prueba para nóminas: verificar en la RPC efectiva del entorno aislado que un turno 30/11 23:00–01/12 01:00 Madrid no sume 2 h en cada mes según la regla que confirme gestoría. Añadir también una salida de noviembre comunicada en diciembre y dos tramos de un mismo día. No se ha modificado el cierre mensual.
+
+### Control mensual: atribución de correcciones (04-12-2026)
+
+- En copia de revisión, la migración `20261204121000_monthly_control_correction_shift_month.sql` asigna correcciones al mes de la entrada solicitada en Europe/Madrid. Conserva la fecha de envío y aplica el mismo criterio al aviso, los contadores y la huella de revisión. No altera marcas, permisos, ni aplica descuentos por comida.
+- Caso de regresión en `supabase/tests/monthly_control_correction_shift_month.sql`: una jornada de viernes comunicada el lunes del mes siguiente obliga a revisar el mes de la jornada, no modifica el mes de envío y conserva la fecha de solicitud. Falló con las funciones anteriores y pasó en PostgreSQL embebido con esquema y autenticación de prueba. No se repitió la suite integral en Supabase ni la aprobación real de la solicitud.
+- PRITECA confirma dos fichajes diarios y planificación de lunes a viernes de 08:00 a 17:00 con una hora flexible de comida, sin marcas a mediodía. El tiempo entre las dos marcas no se interpreta como horas netas de nómina. Quedan fuera de este cambio el cálculo neto y el doble conteo de horas de un turno que cruce de mes.
+
+### Paquete integrado de revisión de fichaje y control mensual (04-12-2026)
+
+- No se añaden marcas de comida. El tiempo entre las marcas se etiqueta y se
+  exporta como tal, sin descontar pausas. «Actualizar resumen» vuelve a
+  preparar el periodo visible después de resolver incidencias.
+- La duración reportada se recorta a los límites del mes en Europe/Madrid
+  para evitar duplicar horas. Los días con entrada se deduplican por fecha.
+  Se mantiene separado de la planificación (08:00–17:00 con una hora flexible
+  de comida, lunes a viernes) y no calcula horas netas de nómina.
+- La regresión ampliada comprueba, con el SQL de la aprobación administrativa
+  en PostgreSQL embebido, que una salida olvidada conserva la hora exacta de
+  entrada y queda en su mes. Comprueba también dos tramos del mismo día y el
+  reparto de tiempo al cruzar el mes. La prueba de navegador con respuestas
+  simuladas es complementaria, no sustituye al E2E en Supabase.
+- No se modifica la rama remota, no hay despliegue, ni correos ni datos reales.
+  Pendiente la validación integral en Supabase E2E antes del piloto.
+
+### Validación E2E del paquete integrado (04-12-2026)
+
+- El parche `PRITECA-fichaje-y-control-mensual.patch` se comprobó con
+  `git apply --check` y se aplicó sin conflictos sobre `60ea9d8` y sobre la
+  rama de trabajo. Los cambios ya existentes no se reaplicaron.
+- Se creó la composición oficial aislada `priteca-patch-validation` con los
+  volúmenes nuevos `priteca-patch-validation-db-data`,
+  `priteca-patch-validation-db-config` y `priteca-patch-validation-storage-data`;
+  no se tocaron los volúmenes históricos. Se aplicaron 69 migraciones locales,
+  incluida `20261204121000_monthly_control_correction_shift_month.sql`, y se
+  cargaron únicamente las cinco fixtures sintéticas declaradas por el runner.
+- `supabase/tests/monthly_control_correction_shift_month.sql`: PASS. La suite
+  Playwright integral descubrió y ejecutó 78 pruebas: **78/78 PASS**, 0 FAIL,
+  0 SKIP y 0 reintentos. También pasaron aisladamente fichaje/correcciones
+  (8/8), documentos laborales (3/3), certificados (1/1) y trabajadores/fichaje
+  (25/25).
+- Durante la validación se corrigieron dos defectos de integración visual:
+  el acceso administrativo global se rotuló como «Documentos» para no competir
+  con «Documentos de obra», y el portal del empleado mantiene «Cerrar sesión»
+  disponible desde cualquier sección sin duplicar el control del perfil.
+- Estado técnico posterior: 226/226 unitarias, lint, build y `git diff --check`
+  PASS. El build E2E se reconstruyó con Kong local y clave pública sintética;
+  no se usó producción, no se desplegó ni se activaron comunicaciones.

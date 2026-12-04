@@ -10,6 +10,7 @@ export default function useTimeTracking({ enabled, sessionUserId }) {
   const [service] = useState(() => createTimeTrackingService())
 
   const refresh = useCallback(async () => {
+    if (mutationInFlight.current) return null
     const version = ++requestVersion.current
     if (!enabled || !sessionUserId) { setData(null); setStatus('idle'); return null }
     setStatus('loading')
@@ -39,7 +40,7 @@ export default function useTimeTracking({ enabled, sessionUserId }) {
   }, [refresh])
 
   const clock = useCallback(async () => {
-    if (!data?.state || status === 'sending' || mutationInFlight.current) return null
+    if (!data?.state || status !== 'ready' || mutationInFlight.current) return null
     mutationInFlight.current = true
     const version = ++requestVersion.current
     const isOpen = data.state.session_status === 'open'

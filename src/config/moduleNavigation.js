@@ -10,7 +10,7 @@ export const moduleNavigation = [
       { id: 'workers', label: 'Trabajadores', description: 'Altas, accesos y fichas laborales.', icon: Users },
       { id: 'time-tracking', label: 'Mi fichaje', description: 'Registrar entrada o salida.', icon: Clock3 },
       { id: 'work-sessions', label: 'Jornadas', description: 'Revisar tramos e incidencias.', icon: CalendarClock },
-      { id: 'documents', label: 'Documentación laboral', description: 'Expedientes y certificados autorizados.', icon: FileText },
+      { id: 'documents', label: 'Documentos', description: 'Expedientes y certificados autorizados.', icon: FileText },
     ],
   },
   {

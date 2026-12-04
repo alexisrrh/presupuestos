@@ -17,21 +17,23 @@ async function exerciseOwnerWorker(page) {
   const mobileClock = page.getByLabel('Fichar')
   if (await mobileClock.isVisible().catch(() => false)) await mobileClock.click()
   else await page.getByRole('navigation', { name: 'Navegacion principal' }).getByRole('button', { name: 'Mi fichaje' }).click()
-  await expect(page.getByRole('heading', { name: 'Fichaje' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Mi fichaje' })).toBeVisible()
+  await page.getByRole('navigation', { name: 'Navegación personal' }).getByRole('button', { name: 'Perfil' }).click()
   await expect(page.getByText('Owner Trabajador')).toBeVisible()
+  await page.getByRole('navigation', { name: 'Navegación personal' }).getByRole('button', { name: 'Fichaje' }).click()
 
-  const clockButton = page.getByRole('button', { name: /Registrar entrada|Registrar salida/ })
-  const existingOpen = page.getByRole('button', { name: 'Registrar salida' })
+  const clockButton = page.getByRole('button', { name: /Fichar entrada|Fichar salida/ })
+  const existingOpen = page.getByRole('button', { name: 'Fichar salida' })
   if (await existingOpen.isVisible().catch(() => false)) {
     await existingOpen.click()
-    await expect(page.getByRole('button', { name: 'Registrar entrada' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Fichar entrada' })).toBeVisible()
   }
-  await expect(clockButton).toHaveText('Registrar entrada')
+  await expect(clockButton).toHaveText('Fichar entrada')
   await clockButton.click()
-  await expect(page.getByRole('button', { name: 'Registrar salida' })).toBeVisible({ timeout: 15_000 })
-  await page.getByRole('button', { name: 'Registrar salida' }).click()
-  await expect(page.getByRole('button', { name: 'Registrar entrada' })).toBeVisible()
-  await expect(page.getByText('Finalizada').first()).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Fichar salida' })).toBeVisible({ timeout: 15_000 })
+  await page.getByRole('button', { name: 'Fichar salida' }).click()
+  await expect(page.getByRole('button', { name: 'Fichar entrada' })).toBeVisible()
+  await expect(page.getByText('Finalizada', { exact: false }).first()).toBeVisible()
 }
 
 test.describe('owner vinculado como trabajador', () => {
@@ -45,8 +47,10 @@ test.describe('owner vinculado como trabajador', () => {
     await signIn(page)
     await expect(page.getByRole('button', { name: 'Trabajadores' })).toBeVisible()
     await page.getByRole('button', { name: 'Mi fichaje' }).click()
+    await page.getByRole('navigation', { name: 'Navegación personal' }).getByRole('button', { name: 'Perfil' }).click()
     await expect(page.getByText('Owner Trabajador')).toBeVisible()
-    await expect(page.getByText('Finalizada').first()).toBeVisible()
+    await page.getByRole('navigation', { name: 'Navegación personal' }).getByRole('button', { name: 'Fichaje' }).click()
+    await expect(page.getByText('Finalizada', { exact: false }).first()).toBeVisible()
   })
 
   test('permite fichar desde la navegación móvil sin perder el panel owner', async ({ page }) => {

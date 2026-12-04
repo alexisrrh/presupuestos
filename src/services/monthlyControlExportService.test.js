@@ -42,6 +42,6 @@ describe('monthlyControlExportService', () => {
     expect(csv).toContain('"-10.25 EUR"')
     const withoutSalary = buildMonthlyControlCsv(buildMonthlyControlRows([draft], {}, false))
     expect(withoutSalary).toContain(';"Pendiente";"";"";"Estimación no disponible"')
-    expect(buildMonthlyControlCsv([])).toBe('\uFEFF"Periodo";"Trabajador";"Identificador interno";"Días con jornada registrada";"Horas registradas";"Jornadas incompletas";"Incidencias pendientes";"Estado del borrador";"Estado de revisión";"Referencia salarial";"Ajustes autorizados";"Estimación bruta orientativa";"Observaciones y advertencias"\r\n')
+    expect(buildMonthlyControlCsv([])).toBe('\uFEFF"Periodo";"Trabajador";"Identificador interno";"Días con entrada registrada";"Tiempo entre fichajes (sin descontar pausas)";"Jornadas incompletas";"Incidencias pendientes";"Estado del borrador";"Estado de revisión";"Referencia salarial";"Ajustes autorizados";"Estimación bruta orientativa";"Observaciones y advertencias"\r\n')
   })
 })

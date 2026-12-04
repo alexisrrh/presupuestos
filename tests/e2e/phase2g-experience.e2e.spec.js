@@ -41,8 +41,8 @@ test('2G: panel administrativo resume trabajadores y calendario sin clasificar d
 
 test('2G: jornada excepcionalmente corta exige confirmación explícita', async ({ page }) => {
   await signIn(page, users.employee)
-  await page.getByRole('button', { name: 'Registrar entrada' }).click()
-  await expect(page.getByRole('button', { name: 'Registrar salida' })).toBeVisible()
+  await page.getByRole('button', { name: 'Fichar entrada' }).click()
+  await expect(page.getByRole('button', { name: 'Fichar salida' })).toBeVisible()
   await page.evaluate(() => {
     const started = Date.now()
     Date.now = () => started + 120_000
@@ -52,7 +52,7 @@ test('2G: jornada excepcionalmente corta exige confirmación explícita', async 
     confirmed = dialog.type() === 'confirm' && dialog.message().includes('excepcionalmente corta')
     await dialog.accept()
   })
-  await page.getByRole('button', { name: 'Registrar salida' }).click()
+  await page.getByRole('button', { name: 'Fichar salida' }).click()
   expect(confirmed).toBe(true)
   await expect(page.getByRole('status')).toContainText('Salida registrada.')
 })
@@ -62,7 +62,7 @@ test.describe('2G móvil', () => {
     test(`${width}px: fichaje y perfil sin desbordamiento`, async ({ page }, testInfo) => {
       await page.setViewportSize({ width, height: width === 360 ? 800 : width === 375 ? 812 : width === 390 ? 844 : 932 })
       await signIn(page, users.employee)
-      await expect(page.getByRole('heading', { name: 'Fichaje', exact: true })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Mi fichaje', exact: true })).toBeVisible()
       await expect(page.getByText(/Duración:/)).toHaveCount(0)
       await page.getByRole('button', { name: 'Perfil', exact: true }).click()
       await expect(page.getByRole('heading', { name: 'Perfil y seguridad' })).toBeVisible()
