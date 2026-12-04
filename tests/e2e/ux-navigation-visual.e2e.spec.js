@@ -30,11 +30,14 @@ test('UX navegación: capturas reales responsive y menú contextual', async ({ p
       const more = await openMore(page)
       await expect(more).toBeVisible()
       await captureScreenshot(page, testInfo, `ux-menu-mas-${width}.png`)
-      await more.getByRole('button', { name: 'Trabajadores' }).click()
+      await page.getByRole('button', { name: 'Más secciones' }).click()
+      await page.getByRole('navigation', { name: 'Navegacion móvil' }).getByRole('button', { name: 'Personal' }).click()
+      await page.getByRole('button', { name: /Trabajadores Altas, accesos/ }).click()
       await expect(page.getByRole('heading', { name: 'Trabajadores' })).toBeVisible()
       await expect(page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).resolves.toBe(true)
     } else if (width === 768) {
-      await page.getByRole('navigation', { name: 'Navegacion móvil' }).getByRole('button', { name: 'Jornadas' }).click()
+      await page.getByRole('navigation', { name: 'Navegacion móvil' }).getByRole('button', { name: 'Personal' }).click()
+      await page.getByRole('button', { name: /Jornadas Revisar tramos/ }).click()
       await expect(page.getByRole('heading', { name: 'Jornadas' })).toBeVisible()
     } else {
       await page.getByRole('navigation', { name: 'Navegacion principal' }).getByRole('button', { name: 'Jornadas' }).click()

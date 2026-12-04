@@ -14,8 +14,8 @@ test.describe('OBR-1 obras', () => {
   test('owner crea, busca, edita y cambia el estado de una obra adjudicada', async ({ page }) => {
     const name = `Obra visual E2E ${Date.now()}`
     await login(page, owner)
-    await page.getByRole('navigation', { name: 'Navegacion principal' }).getByRole('button', { name: 'Obras' }).click()
-    await expect(page.getByRole('heading', { name: 'Obras' })).toBeVisible()
+    await page.getByRole('navigation', { name: 'Navegacion principal' }).getByRole('button', { name: 'Obras', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'Obras', exact: true })).toBeVisible()
     await page.getByRole('button', { name: 'Nueva obra' }).click()
     await page.getByLabel('Licitación adjudicada').selectOption({ label: 'LIC-OBR-E2E — Licitación adjudicada E2E' })
     await page.getByLabel('Identificador interno').fill(`OBR-${Date.now()}`)
@@ -53,7 +53,7 @@ test.describe('OBR-1 obras', () => {
     await login(page, owner)
     await page.getByRole('navigation', { name: 'Navegacion móvil' }).getByRole('button', { name: 'Más' }).click()
     await page.locator('section[aria-label="Más secciones"]').getByRole('button', { name: 'Obras' }).click()
-    await expect(page.getByRole('heading', { name: 'Obras' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Obras', exact: true })).toBeVisible()
     await expect(page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).resolves.toBe(true)
   })
 })

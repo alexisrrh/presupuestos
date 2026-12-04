@@ -13,7 +13,7 @@ test('owner crea, busca, edita y archiva un expediente', async ({ page }) => {
   const consoleErrors = []
   page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()) })
   await signIn(page)
-  await page.getByRole('button', { name: 'Licitaciones' }).click()
+  await page.getByRole('navigation', { name: 'Navegacion principal' }).getByRole('button', { name: 'Licitaciones', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Licitaciones' })).toBeVisible()
   await page.getByRole('button', { name: 'Nuevo expediente' }).click()
   const title = `Expediente de navegador ficticio ${Date.now()}`

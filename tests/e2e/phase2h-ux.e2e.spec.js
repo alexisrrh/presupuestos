@@ -90,7 +90,8 @@ test('2H administración: calendario, trabajador, día y detalle', async ({ page
 test('2H administración móvil: calendario sin desbordamiento', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await signIn(page, users.admin)
-  await page.getByRole('navigation', { name: 'Navegacion móvil' }).getByRole('button', { name: 'Jornadas' }).click()
+  await page.getByRole('navigation', { name: 'Navegacion móvil' }).getByRole('button', { name: 'Personal' }).click()
+  await page.getByRole('button', { name: /Jornadas Revisar tramos/ }).click()
   await expect(page.getByRole('heading', { name: 'Jornadas', exact: true })).toBeVisible()
   await captureScreenshot(page, testInfo, 'phase2h-admin-calendar-390.png')
   await expect(page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).resolves.toBe(true)

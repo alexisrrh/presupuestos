@@ -31,8 +31,8 @@ async function signIn(page, user) {
 async function openWorkers(page, { mobile = false } = {}) {
   if (mobile) {
     const navigation = page.getByRole('navigation', { name: 'Navegacion móvil' })
-    await navigation.getByRole('button', { name: 'Más' }).click()
-    await page.locator('section[aria-label="Más secciones"]').getByRole('button', { name: 'Trabajadores' }).click()
+    await navigation.getByRole('button', { name: 'Personal' }).click()
+    await page.getByRole('button', { name: /Trabajadores Altas, accesos/ }).click()
   } else {
     await page.getByRole('button', { name: 'Trabajadores' }).click()
   }
@@ -60,7 +60,8 @@ async function openBaseWorker(page) {
 
 async function openWorkSessions(page, { mobile = false } = {}) {
   if (mobile) {
-    await page.getByRole('navigation', { name: 'Navegacion móvil' }).getByRole('button', { name: 'Jornadas' }).click()
+    await page.getByRole('navigation', { name: 'Navegacion móvil' }).getByRole('button', { name: 'Personal' }).click()
+    await page.getByRole('button', { name: /Jornadas Revisar tramos/ }).click()
   } else {
     await page.getByRole('button', { name: 'Jornadas' }).click()
   }

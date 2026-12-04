@@ -12,7 +12,8 @@ async function openMonthlyControl(page, user) {
   await page.getByRole('button', { name: 'Iniciar sesion' }).click()
   if ((page.viewportSize()?.width || 0) <= 430) {
     await page.getByRole('navigation', { name: 'Navegacion móvil' }).getByRole('button', { name: 'Más' }).click()
-    await page.locator('section[aria-label="Más secciones"]').getByRole('button', { name: 'Control mensual' }).click()
+    await page.locator('section[aria-label="Más secciones"]').getByRole('button', { name: 'Administración' }).click()
+    await page.getByRole('button', { name: /Control mensual Preparar la revisión/ }).click()
   } else {
     await page.getByRole('navigation', { name: 'Navegacion principal' }).getByRole('button', { name: 'Control mensual' }).click()
   }
@@ -87,7 +88,8 @@ test('CM-5: un periodo sin trabajadores no ofrece descarga', async ({ page }) =>
   await page.getByLabel('Contraseña').fill(owner.password)
   await page.getByRole('button', { name: 'Iniciar sesion' }).click()
   await page.getByRole('navigation', { name: 'Navegacion móvil' }).getByRole('button', { name: 'Más' }).click()
-  await page.locator('section[aria-label="Más secciones"]').getByRole('button', { name: 'Control mensual' }).click()
+  await page.locator('section[aria-label="Más secciones"]').getByRole('button', { name: 'Administración' }).click()
+  await page.getByRole('button', { name: /Control mensual Preparar la revisión/ }).click()
   await page.getByLabel('Mes del control').fill('2028-02')
   await page.getByRole('button', { name: 'Actualizar' }).click()
   await expect(page.getByText('Aún no hay borradores para este mes')).toBeVisible()

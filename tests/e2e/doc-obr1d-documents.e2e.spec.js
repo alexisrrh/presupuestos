@@ -13,7 +13,7 @@ async function login(page) {
 test.describe('DOC-OBR-1D documentos de obra', () => {
   test('owner abre una obra, sube, versiona y descarga un documento real', async ({ page }) => {
     await login(page)
-    await page.getByRole('navigation', { name: 'Navegacion principal' }).getByRole('button', { name: 'Obras' }).click()
+    await page.getByRole('navigation', { name: 'Navegacion principal' }).getByRole('button', { name: 'Obras', exact: true }).click()
     await page.getByRole('button', { name: 'Nueva obra' }).click()
     await page.getByLabel('Licitación adjudicada').selectOption({ label: 'LIC-DOC-OBR-E2E — Licitación documental adjudicada E2E' })
     await page.getByLabel('Identificador interno').fill(`DOC-OBR-${Date.now()}`)
@@ -48,7 +48,7 @@ test.describe('DOC-OBR-1D documentos de obra', () => {
     await login(page)
     await page.getByRole('navigation', { name: 'Navegacion móvil' }).getByRole('button', { name: 'Más' }).click()
     await page.locator('section[aria-label="Más secciones"]').getByRole('button', { name: 'Obras' }).click()
-    await expect(page.getByRole('heading', { name: 'Obras' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Obras', exact: true })).toBeVisible()
     await expect(page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).resolves.toBe(true)
   })
 })

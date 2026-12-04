@@ -2,13 +2,6 @@ services:
   db:
     container_name: priteca-uxfinal-official-db
     volumes:
-      - ../priteca-storage-baseline-official/docker/volumes/db/realtime.sql:/docker-entrypoint-initdb.d/migrations/99-realtime.sql:ro
-      - ../priteca-storage-baseline-official/docker/volumes/db/webhooks.sql:/docker-entrypoint-initdb.d/init-scripts/98-webhooks.sql:ro
-      - ../priteca-storage-baseline-official/docker/volumes/db/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
-      - ../priteca-storage-baseline-official/docker/volumes/db/jwt.sql:/docker-entrypoint-initdb.d/init-scripts/99-jwt.sql:ro
-      - ../priteca-storage-baseline-official/docker/volumes/db/_supabase.sql:/docker-entrypoint-initdb.d/migrations/97-_supabase.sql:ro
-      - ../priteca-storage-baseline-official/docker/volumes/db/logs.sql:/docker-entrypoint-initdb.d/migrations/99-logs.sql:ro
-      - ../priteca-storage-baseline-official/docker/volumes/db/pooler.sql:/docker-entrypoint-initdb.d/migrations/99-pooler.sql:ro
       - priteca-uxfinal-official-20261204-db-data:/var/lib/postgresql/data
       - priteca-uxfinal-official-20261204-db-config:/etc/postgresql-custom
     networks: !override [uxfinal_official]

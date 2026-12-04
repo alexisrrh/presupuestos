@@ -26,6 +26,7 @@ import LaborAlerts from './pages/LaborAlerts'
 import Tenders from './pages/Tenders'
 import Works from './pages/Works'
 import OperationsDashboard from './pages/OperationsDashboard'
+import ModuleHub from './pages/ModuleHub'
 import SupabaseMissingConfig from './pages/SupabaseMissingConfig'
 import {
   clearMigratedLocalBusinessData,
@@ -444,7 +445,9 @@ function App() {
         pdfStatus={pdfStatus}
         saveStatus={saveStatus}
       >
-        {activePage === 'new-budget' ? (
+        {['module-personal', 'module-works', 'module-tenders', 'module-budgets', 'module-administration'].includes(activePage) ? (
+          <ModuleHub moduleId={activePage} onNavigate={handleNavigate} canManageBusiness={['owner', 'admin'].includes(membership.role)} />
+        ) : activePage === 'new-budget' ? (
           <NewBudget
             key={formKey}
             initialBudget={selectedBudget}

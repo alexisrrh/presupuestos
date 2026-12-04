@@ -22,7 +22,7 @@ if ($Environment -eq 'release') {
   $composeFile = Join-Path $officialDocker 'docker-compose.yml'
   $composeOverride = Join-Path $officialDocker 'compose.priteca-e2e.yaml'
   $composeExtra = Join-Path $PSScriptRoot 'compose.uxfinal-official.yaml'
-  $composeProjectDirectory = $PSScriptRoot
+  $composeProjectDirectory = $officialDocker
   $composeEnvFile = Join-Path $officialDocker '.env'
   $dbContainer = 'priteca-uxfinal-official-db'
   $runnerService = 'priteca-e2e'

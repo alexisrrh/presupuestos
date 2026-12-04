@@ -19,7 +19,8 @@ for (const viewport of [
   await page.getByRole('button', { name: 'Iniciar sesion' }).click()
   if (viewport.width <= 430) {
     await page.getByRole('navigation', { name: 'Navegacion móvil' }).getByRole('button', { name: 'Más' }).click()
-    await page.locator('section[aria-label="Más secciones"]').getByRole('button', { name: 'Control mensual' }).click()
+    await page.locator('section[aria-label="Más secciones"]').getByRole('button', { name: 'Administración' }).click()
+    await page.getByRole('button', { name: /Control mensual Preparar la revisión/ }).click()
   } else {
     await page.getByRole('navigation', { name: 'Navegacion principal' }).getByRole('button', { name: 'Control mensual' }).click()
   }

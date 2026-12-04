@@ -1869,3 +1869,18 @@ El cambio técnico quedó registrado en `6f8aae5`
 Supabase remoto, producción, migraciones remotas, RLS ni datos reales. Estado:
 **UX-FINAL APROBADA EN E2E LOCAL**; la preview Vercel requiere publicar la rama
 para reflejar este commit y no se considera validación de producción.
+
+### Navegación UX por cinco módulos — 04-12-2026
+
+Sobre `feature/ux-navigation-dashboard` se agrupó la navegación en cinco
+módulos principales: Personal, Obras, Licitaciones, Presupuestos y
+Administración. El sidebar de escritorio muestra únicamente esos grupos y sus
+herramientas existentes; en móvil se mantienen Inicio, Personal, Fichar y Más,
+con las demás áreas dentro de hubs progresivos. Se conservaron las rutas,
+servicios, permisos y contratos existentes, sin migraciones SQL ni cambios en
+Supabase.
+
+La validación de navegación se adaptó a la nueva jerarquía (incluidos owner,
+admin y employee), con capturas reales a 360, 390, 430, 768 y 1440 px y sin
+desbordamiento horizontal. La suite integral local aislada quedó en **78/78
+Playwright PASS**, junto con 224/224 unitarias, lint, build y `git diff --check`.

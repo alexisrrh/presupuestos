@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AlertTriangle, ArrowRight, BriefcaseBusiness, CalendarClock, CheckCircle2, ClipboardList, Clock3, Users } from 'lucide-react'
 import { supabase } from '../lib/supabaseClient'
+import { moduleNavigation } from '../config/moduleNavigation'
 
 const cards = [
   { key: 'workers', label: 'Personal activo', icon: Users, action: 'workers', tone: 'navy' },
@@ -79,6 +80,11 @@ export default function OperationsDashboard({ membership, userId, onNavigate }) 
             <p className="mt-1 text-sm leading-6 text-[#60706a]">{needsAttention ? 'Revisa las jornadas abiertas y las incidencias antes de cerrar el día.' : 'Se han consultado jornadas abiertas e incidencias de corrección. Revisa el resto de módulos cuando corresponda.'}</p>
           </div>
         </div>
+      </section>
+
+      <section aria-labelledby="modules-title">
+        <div className="mb-4"><p className="text-sm font-semibold text-[#60706a]">Acceso organizado</p><h2 id="modules-title" className="mt-1 text-2xl font-semibold text-[#111827]">Cinco módulos para trabajar</h2></div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{moduleNavigation.filter((module) => !module.adminOnly || ['owner', 'admin'].includes(membership?.role)).map((module) => { const Icon = module.icon; return <button key={module.id} type="button" onClick={() => onNavigate(module.id)} className="group rounded-2xl border border-[#dbe5e0] bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-[#aebfb7] hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--brand-navy)] focus:ring-offset-2"><span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#eef3f8] text-[var(--brand-navy)]"><Icon size={21} aria-hidden="true" /></span><h3 className="mt-4 text-lg font-semibold text-[#111827]">{module.label}</h3><p className="mt-1 text-sm leading-6 text-[#60706a]">{module.description}</p><span className="mt-4 inline-flex text-sm font-bold text-[var(--brand-navy)]">Abrir módulo <ArrowRight size={16} className="ml-1 transition group-hover:translate-x-1" aria-hidden="true" /></span></button> })}</div>
       </section>
 
       <section aria-labelledby="summary-title">
