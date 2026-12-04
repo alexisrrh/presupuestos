@@ -1836,3 +1836,36 @@ el 401 provenía de una credencial local no restablecida, no de la navegación.
 Con la clave pública local compatible del gateway, el recorrido específico de
 vinculación pasó **1/1**, y la regresión owner + vinculación pasó **3/3**.
 El seed se volvió a aplicar al finalizar para dejar `E2E-BASE` desvinculado.
+
+### UX-FINAL — validación responsive reproducible — 04-12-2026
+
+Se creó el entorno E2E aislado `priteca-uxfinal-official` con la distribución
+oficial de Supabase, red privada y volúmenes nuevos
+`priteca-uxfinal-official-20261204-db-data`,
+`priteca-uxfinal-official-20261204-db-config` y
+`priteca-uxfinal-official-20261204-storage-data`. Los volúmenes históricos y
+las copias protegidas no se modificaron ni eliminaron. El error inicial
+`public.profiles already exists` quedó aislado al entorno histórico; el
+bootstrap nuevo parte de una base vacía y coherente.
+
+Se aplicaron las 68 migraciones locales en orden, sin duplicados. La
+comprobación de esquema confirmó la existencia de
+`public.monthly_control_audit_log` (y del resto de tablas, RPC, RLS y Storage
+necesarios). El runner `.local/priteca-e2e/run-playwright.ps1` ahora selecciona
+explícitamente `uxfinal`, valida el esquema antes de ejecutar, carga las
+fixtures UTF-8 mediante `docker cp`/`psql -f` y no reutiliza el volumen
+histórico incompatible. Las fixtures son ficticias, aisladas e idempotentes.
+
+Resultados verificables sobre este entorno: **78/78 Playwright PASS**, sin
+SKIP ni reintentos; **224/224 pruebas unitarias PASS**; lint, build y
+`git diff --check` PASS. Se generaron capturas reales a 360, 390, 430, 768 y
+1440 px para Inicio, Mi fichaje, Personal, Jornadas, Tareas/Más y dashboard.
+Las aserciones responsive comprobaron navegación por rol, ausencia de barras
+duplicadas, desbordamiento horizontal y acceso a los módulos de Inicio,
+Personal, Jornadas, Tareas, Obras, Licitaciones y Presupuestos.
+
+El cambio técnico quedó registrado en `6f8aae5`
+(`test(e2e): isolate UX final runner and fixtures`). No hubo cambios en
+Supabase remoto, producción, migraciones remotas, RLS ni datos reales. Estado:
+**UX-FINAL APROBADA EN E2E LOCAL**; la preview Vercel requiere publicar la rama
+para reflejar este commit y no se considera validación de producción.
