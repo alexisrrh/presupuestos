@@ -5,7 +5,8 @@ export default function ModuleHub({ moduleId, onNavigate, canManageBusiness = tr
   const module = moduleNavigation.find((entry) => entry.id === moduleId)
   if (!module || (module.id === 'module-budgets' && !canManageBusiness)) return null
   const Icon = module.icon
-  const items = module.items.filter((item, index, list) => list.findIndex((candidate) => candidate.id === item.id) === index)
+  const items = module.items.filter((item, index, list) => (module.id !== 'module-personal' || item.id !== 'time-tracking')
+    && list.findIndex((candidate) => candidate.id === item.id) === index)
 
   return <section className="space-y-7" aria-labelledby={`${module.id}-module-title`}>
     <header className="rounded-3xl border border-[#dbe5e0] bg-white p-6 shadow-sm sm:p-8">

@@ -86,7 +86,7 @@ function EmployeeArea({ user, onSignOut, onBackToOperations }) {
           </div>
           <div className="flex items-center gap-1">
             {onBackToOperations && <button type="button" onClick={onBackToOperations} className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold"><ArrowLeft size={16} aria-hidden="true" />Volver a Inicio</button>}
-            <button type="button" onClick={onSignOut} className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold">Cerrar sesión</button>
+            {!onBackToOperations && onSignOut && <button type="button" onClick={onSignOut} className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold">Cerrar sesión</button>}
           </div>
         </header>
         <div>
@@ -96,6 +96,7 @@ function EmployeeArea({ user, onSignOut, onBackToOperations }) {
 
         {activeSection === 'home' && <>
           <ClockCard state={state} status={status} message={message} now={clockNow} onClock={clock} onRefresh={refresh} />
+          <p className="text-sm text-slate-600">Ficha al entrar y al salir. No hace falta fichar durante la comida.</p>
           {status === 'ready' && state && <>
             <section className="rounded-2xl border border-[var(--brand-border)] bg-white p-4" aria-labelledby="latest-clock">
               <h2 id="latest-clock" className="text-sm font-bold">{open ? 'Último registro' : 'Última jornada'}</h2>

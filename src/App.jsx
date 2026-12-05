@@ -18,7 +18,6 @@ import Dashboard from './pages/Dashboard'
 import ForgotPassword from './pages/ForgotPassword'
 import Login from './pages/Login'
 import NewBudget from './pages/NewBudget'
-import Register from './pages/Register'
 import Settings from './pages/Settings'
 import Documents from './pages/Documents'
 import MonthlyControl from './pages/MonthlyControl'
@@ -407,10 +406,6 @@ function App() {
   }
 
   if (!session) {
-    if (authPage === 'register') {
-      return <Register onNavigate={setAuthPage} />
-    }
-
     if (authPage === 'forgot-password') {
       return <ForgotPassword onNavigate={setAuthPage} />
     }

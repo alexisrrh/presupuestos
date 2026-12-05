@@ -40,7 +40,7 @@ function Login({ onNavigate }) {
   return (
     <AuthShell
       title="Iniciar sesion"
-      subtitle="Accede para sincronizar presupuestos con Supabase."
+      subtitle="Accede a PRITECA Gestión con la cuenta que te ha facilitado Administración."
     >
       <form className="space-y-4" onSubmit={handleSubmit}>
         <label className="block">
@@ -84,9 +84,7 @@ function Login({ onNavigate }) {
         <button className="text-[var(--brand-navy)] hover:underline" type="button" onClick={() => { setDocumentLogin((value) => !value); setError(''); setErrors({}) }}>
           {documentLogin ? 'Acceder con correo de administrador' : 'Acceder como trabajador con DNI/NIE'}
         </button>
-        <button className="text-[var(--brand-navy)] hover:underline" type="button" onClick={() => onNavigate('register')}>
-          Crear cuenta
-        </button>
+        <p className="text-[#52616b]">¿Aún no tienes acceso? Pídeselo a Administración.</p>
         <button className="text-[#6b7280] hover:text-[#111827] hover:underline" type="button" onClick={() => onNavigate('forgot-password')}>
           He olvidado mi contraseña
         </button>

@@ -16,25 +16,6 @@ function requireSupabase() {
   return supabase
 }
 
-export async function signUp({ email, fullName, password }) {
-  const client = requireSupabase()
-  const { data, error } = await client.auth.signUp({
-    email,
-    password,
-    options: {
-      data: {
-        full_name: fullName,
-      },
-    },
-  })
-
-  if (error) {
-    throw new Error(normalizeAuthError(error))
-  }
-
-  return data
-}
-
 export async function signIn({ email, password }) {
   const client = requireSupabase()
   const { data, error } = await client.auth.signInWithPassword({ email, password })

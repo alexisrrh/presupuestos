@@ -56,7 +56,6 @@ export function AuthProvider({ children }) {
       session,
       signIn: authService.signIn,
       signOut: authService.signOut,
-      signUp: authService.signUp,
       user,
     }),
     [authError, loading, session, user],
