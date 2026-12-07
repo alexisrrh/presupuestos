@@ -49,7 +49,7 @@ function EmployeeArea({ user, onSignOut, onBackToOperations }) {
     } finally { setPasswordBusy(false) }
   }
 
-  function clock() {
+  function clock(declaration = null) {
     if (status !== 'ready') return
     const elapsedSince = (timestamp) => (Date.now() - new Date(timestamp).getTime()) / 1_000
     const interval = elapsedSince(open ? state?.clock_in_at : history[0]?.clock_out_at)
@@ -59,7 +59,7 @@ function EmployeeArea({ user, onSignOut, onBackToOperations }) {
         : 'Vas a abrir una nueva jornada poco después de la anterior. ¿Continuar?'
       if (!window.confirm(warning)) return
     }
-    return clockAction()
+    return clockAction(declaration)
   }
 
   function navigate(section) {
@@ -95,12 +95,12 @@ function EmployeeArea({ user, onSignOut, onBackToOperations }) {
         </div>
 
         {activeSection === 'home' && <>
-          <ClockCard state={state} status={status} message={message} now={clockNow} onClock={clock} onRefresh={refresh} />
+          <ClockCard state={state} status={status} message={message} now={clockNow} onClock={clock} onRefresh={refresh} declaredEntry={data?.declaredEntry} />
           <p className="text-sm text-slate-600">Ficha al entrar y al salir. No hace falta fichar durante la comida.</p>
           {status === 'ready' && state && <>
             <section className="rounded-2xl border border-[var(--brand-border)] bg-white p-4" aria-labelledby="latest-clock">
               <h2 id="latest-clock" className="text-sm font-bold">{open ? 'Último registro' : 'Última jornada'}</h2>
-              <p className="mt-1 text-sm text-slate-600">{open ? 'Entrada confirmada' : latest?.clock_out_at ? `Finalizada · ${formatTime(latest.clock_in_at)} – ${formatTime(latest.clock_out_at)}` : 'Sin jornadas registradas'}</p>
+              <p className="mt-1 text-sm text-slate-600">{open ? (data?.declaredEntry ? 'Hora declarada pendiente de revisión' : 'Entrada confirmada') : latest?.clock_out_at ? `Finalizada · ${formatTime(latest.clock_in_at)} – ${formatTime(latest.clock_out_at)}` : 'Sin jornadas registradas'}</p>
             </section>
             <div className="flex flex-wrap gap-x-4">
               <button type="button" onClick={() => openCorrection()} className="min-h-11 text-sm font-semibold underline underline-offset-4">¿Olvidaste fichar?</button>
@@ -132,7 +132,7 @@ function EmployeeArea({ user, onSignOut, onBackToOperations }) {
           </div>
         </section>}
 
-        {['journeys', 'correction', 'documents'].includes(activeSection) && !state && <ClockCard state={state} status={status} message={message} now={clockNow} onClock={clock} onRefresh={refresh} />}
+        {['journeys', 'correction', 'documents'].includes(activeSection) && !state && <ClockCard state={state} status={status} message={message} now={clockNow} onClock={clock} onRefresh={refresh} declaredEntry={data?.declaredEntry} />}
       </div>
       <nav aria-label="Navegación personal" className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--brand-border)] bg-white px-2 pt-2" style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}>
         <div className="mx-auto grid max-w-lg grid-cols-4 gap-1">

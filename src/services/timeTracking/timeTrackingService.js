@@ -12,7 +12,10 @@ export class TimeTrackingError extends Error {
 export function mapTimeTrackingError(error) {
   if (error instanceof TimeTrackingError) return error
   if (error?.code === '42501') return new TimeTrackingError('FORBIDDEN', 'No tienes una ficha de trabajador activa vinculada.')
-  if (error?.code === '22023') return new TimeTrackingError('VALIDATION', 'No se pudo completar el fichaje solicitado.')
+  if (error?.code === '22023') {
+    const declaredError = ['Indica una hora anterior de hoy y un motivo.', 'Ya existe una jornada que coincide con la hora indicada.', 'El día cambió antes de registrar la entrada.'].includes(error.message)
+    return new TimeTrackingError('VALIDATION', declaredError ? error.message : 'No se pudo completar el fichaje solicitado.')
+  }
   if (error instanceof TypeError || /network|fetch|timeout/i.test(error?.message || '')) {
     return new TimeTrackingError('UNCERTAIN', 'No se pudo confirmar el resultado. Actualiza el estado antes de volver a fichar.')
   }
@@ -59,6 +62,13 @@ export function createTimeTrackingService(client = supabase) {
       return { state, history: Array.isArray(historyRows) ? historyRows : [] }
     },
     async clockIn() { return call('clock_in_current_worker') },
+    async clockInWithDeclaredEntry({ startedAt, reason }) {
+      return call('clock_in_with_declared_entry', { p_started_at: startedAt, p_reason: reason })
+    },
+    async declaredEntryFor(sessionId) {
+      const rows = await call('list_my_work_session_correction_requests', { p_limit: 50 })
+      return rows?.find?.((row) => row.work_session_id === sessionId && row.declared_entry_recorded_at && row.status === 'pending') ?? null
+    },
     async clockOut() { return call('clock_out_current_worker') },
   })
 }
