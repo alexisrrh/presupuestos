@@ -430,7 +430,6 @@ function App() {
       <AppLayout
         activePage={activePage}
         budgetSnapshot={budgetSnapshot}
-        companySettings={companySettings}
         membership={membership.membership}
         onGeneratePdf={() => handleGeneratePdf()}
         onGenerateProfessionalPdf={() => handleGenerateProfessionalPdf()}

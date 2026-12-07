@@ -8,7 +8,6 @@ function AppLayout({
   activePage,
   budgetSnapshot,
   children,
-  companySettings,
   membership,
   onGeneratePdf,
   onGenerateProfessionalPdf,
@@ -30,9 +29,7 @@ function AppLayout({
       <div className="flex min-h-svh">
         <Sidebar
           activePage={activePage}
-          companyName={companySettings?.name}
           isOpen={isSidebarOpen}
-          logoSrc={companySettings?.logo}
           onNavigate={handleNavigate}
           membership={membership}
           isCollapsed={isSidebarCollapsed}
@@ -65,8 +62,6 @@ function AppLayout({
           <Header
             activePage={activePage}
             budgetSnapshot={budgetSnapshot}
-            companyName={companySettings?.name}
-            logoSrc={companySettings?.logo}
             onGeneratePdf={onGeneratePdf}
             onGenerateProfessionalPdf={onGenerateProfessionalPdf}
             onSaveDraft={onSaveDraft}

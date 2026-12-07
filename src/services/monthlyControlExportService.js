@@ -1,6 +1,6 @@
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
-import logoUrl from '../assets/branding/PRITECA_logo_OEPM.png'
+import { drawImageContained, loadLogoWithFallback } from '../utils/pdfBranding'
 
 const CSV_COLUMNS = [
   ['period', 'Periodo'],
@@ -83,26 +83,10 @@ export function downloadMonthlyControlCsv(rows, filename = 'control-mensual.csv'
   URL.revokeObjectURL(url)
 }
 
-async function imageData(url) {
-  try {
-    const response = await fetch(url)
-    if (!response.ok) return null
-    const blob = await response.blob()
-    return await new Promise((resolve) => {
-      const reader = new FileReader()
-      reader.onloadend = () => resolve(reader.result)
-      reader.onerror = () => resolve(null)
-      reader.readAsDataURL(blob)
-    })
-  } catch {
-    return null
-  }
-}
-
 export async function downloadMonthlyControlPdf(rows, period, filename = 'control-mensual.pdf') {
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' })
-  const logo = await imageData(logoUrl)
-  if (logo) doc.addImage(logo, 'PNG', 14, 10, 58, 16)
+  const logo = await loadLogoWithFallback()
+  if (logo) drawImageContained(doc, logo, 14, 10, 58, 16)
   doc.setFontSize(16)
   doc.text('Resumen de Control mensual', 14, logo ? 34 : 18)
   doc.setFontSize(10)

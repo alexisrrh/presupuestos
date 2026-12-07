@@ -1,7 +1,7 @@
-import logoHorizontal from '../assets/branding/PRITECA_logo_OEPM.png'
+import logoHorizontal from '../assets/branding/priteca-logo-horizontal.jpeg'
 import logoIsotype from '../assets/branding/priteca-isotipo-transparent.png'
 
-export const APP_NAME = 'PRITECA Presupuestos'
+export const APP_NAME = 'PRITECA'
 export const COMPANY_NAME = 'PRITECA'
 export const COMPANY_LEGAL_NAME = 'Proyectos de Ingeniería Técnica y Construcción Avanzada, S. L.'
 export const COMPANY_TAGLINE =
@@ -23,6 +23,6 @@ export function getDefaultCompanyLogo() {
   return LOGO_HORIZONTAL
 }
 
-export function getLogoWithFallback(settings = {}) {
-  return settings.logo || settings.logoUrl || LOGO_HORIZONTAL || LOGO_ISOTYPE
+export function getLogoWithFallback() {
+  return LOGO_HORIZONTAL || LOGO_ISOTYPE
 }

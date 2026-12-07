@@ -40,7 +40,7 @@ function Login({ onNavigate }) {
   return (
     <AuthShell
       title="Iniciar sesion"
-      subtitle="Accede a PRITECA Gestión con la cuenta que te ha facilitado Administración."
+      subtitle="Accede a PRITECA con la cuenta que te ha facilitado Administración."
     >
       <form className="space-y-4" onSubmit={handleSubmit}>
         <label className="block">

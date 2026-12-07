@@ -253,7 +253,7 @@ function WorkspaceState({ repository, mode }) {
   }
   return <main className="workers-page">
     {mode === 'demo' ? <div className="worker-demo-banner"><strong>DEMOSTRACIÓN LOCAL — DATOS FICTICIOS — NO GUARDA EN SUPABASE</strong><span>Los cambios se reinician al recargar. No introduzcas datos reales.</span></div> : <div className="worker-persistent-banner"><strong>GESTIÓN DE TRABAJADORES</strong><span>Los cambios usan tu sesión y quedan sujetos a permisos, validación y control de revisión.</span></div>}
-    <header className="worker-page-heading"><div><p className="worker-eyebrow">PRITECA GESTIÓN / PERSONAL</p><h1>Trabajadores</h1><p>Fichas organizadas, cambios trazables y acceso separado del alta laboral.</p></div>
+    <header className="worker-page-heading"><div><p className="worker-eyebrow">PRITECA / PERSONAL</p><h1>Trabajadores</h1><p>Fichas organizadas, cambios trazables y acceso separado del alta laboral.</p></div>
       <button className="worker-primary" disabled={busy || loading || Boolean(loadError)} onClick={() => navigate({ kind: 'new' })}>Nuevo trabajador</button></header>
     <div role="status" aria-live="polite" className="worker-status-message">{notice}</div>
     <div className="worker-toolbar">

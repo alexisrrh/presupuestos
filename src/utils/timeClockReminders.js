@@ -24,7 +24,7 @@ export function asReminderDraft(worker, dates, today = madridDay()) {
     `Hola ${worker.first_name},`,
     '',
     `Por favor, revisa tus fichajes del ${clockDateLabel(dates.from)} al ${clockDateLabel(dates.to)} antes del ${clockDateLabel(dates.deadline)} (inclusive).`,
-    'Si falta una entrada o una salida, entra en PRITECA Gestión > Mi fichaje > ¿Olvidaste fichar? y solicita la corrección con la hora real.',
+    'Si falta una entrada o una salida, entra en PRITECA > Mi fichaje > ¿Olvidaste fichar? y solicita la corrección con la hora real.',
     'Si ya solicitaste la corrección o el registro es correcto, avisa a Administración.',
     '',
     'Gracias,',

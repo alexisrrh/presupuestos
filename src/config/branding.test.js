@@ -18,7 +18,7 @@ function assetExists(assetUrl) {
 
 describe('branding', () => {
   it('expone la identidad visual por defecto', () => {
-    expect(APP_NAME).toBe('PRITECA Presupuestos')
+    expect(APP_NAME).toBe('PRITECA')
     expect(COMPANY_NAME).toBe('PRITECA')
     expect(COMPANY_TAGLINE).toBe(
       'Proyectos de Ingeniería Técnica y Construcción Avanzada',
@@ -28,7 +28,7 @@ describe('branding', () => {
   })
 
   it('importa logos validos del proyecto', () => {
-    expect(LOGO_HORIZONTAL).toContain('PRITECA_logo_OEPM')
+    expect(LOGO_HORIZONTAL).toContain('priteca-logo-horizontal')
     expect(LOGO_ISOTYPE).toContain('priteca-isotipo')
     expect(assetExists(LOGO_HORIZONTAL)).toBe(true)
     expect(assetExists(LOGO_ISOTYPE)).toBe(true)
@@ -39,13 +39,18 @@ describe('branding', () => {
     expect(getLogoWithFallback({})).toBe(LOGO_HORIZONTAL)
   })
 
-  it('prioriza logo personalizado frente al predeterminado', () => {
-    expect(getLogoWithFallback({ logo: 'data:image/png;base64,AAA' })).toBe(
-      'data:image/png;base64,AAA',
-    )
-    expect(getLogoWithFallback({ logoUrl: 'organizations/1/logo.png' })).toBe(
-      'organizations/1/logo.png',
-    )
+  it('mantiene el logo oficial aunque una configuración antigua tuviera otro', () => {
+    expect(getLogoWithFallback({ logo: 'data:image/png;base64,AAA' })).toBe(LOGO_HORIZONTAL)
+    expect(getLogoWithFallback({ logoUrl: 'organizations/1/logo.png' })).toBe(LOGO_HORIZONTAL)
+  })
+
+  it('muestra PRITECA tanto en la pestaña como al instalar la app', () => {
+    const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8')
+    const manifest = JSON.parse(readFileSync(new URL('../../public/manifest.webmanifest', import.meta.url), 'utf8'))
+    expect(html).toContain('<title>PRITECA</title>')
+    expect(html).toContain('href="/favicon.png"')
+    expect(manifest.name).toBe('PRITECA')
+    expect(manifest.short_name).toBe('PRITECA')
   })
 
   it('los generadores PDF tienen fallback al isotipo', () => {

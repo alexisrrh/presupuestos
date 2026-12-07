@@ -65,7 +65,7 @@ function Header({
             </div>
             <div className="min-w-0">
               <p className="text-sm font-medium text-[#6b7280]">
-                {companyName} Presupuestos
+                {companyName}
               </p>
               <h1 className="truncate text-2xl font-semibold text-[#111827] sm:text-3xl">
                 {title}

@@ -413,7 +413,7 @@ function addMethodAndAcceptance(doc, budget, settings, report, startY) {
 export async function generateProfessionalBudgetPdf(budget, totals, companySettings) {
   const settings = normalizePdfSettings(companySettings)
   const report = mergeProfessionalDefaults(budget.technicalReport, settings)
-  const logoImage = await loadLogoWithFallback(settings)
+  const logoImage = await loadLogoWithFallback()
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' })
 
   let y = addCover(doc, budget, settings, report, logoImage)

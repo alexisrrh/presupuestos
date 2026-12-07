@@ -278,7 +278,7 @@ function addSignatures(doc, y, clientData, settings) {
 
 export async function generateBudgetPdf(budget, totals, companySettings) {
   const settings = normalizePdfSettings(companySettings)
-  const logoImage = await loadLogoWithFallback(settings)
+  const logoImage = await loadLogoWithFallback()
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' })
   const generalData = budget.generalData || {}
   const clientData = budget.clientData || {}

@@ -99,9 +99,8 @@ export async function loadPdfImage(src) {
   }
 }
 
-export async function loadLogoWithFallback(settings) {
+export async function loadLogoWithFallback() {
   const logoSources = [
-    settings.logo || settings.logoUrl,
     LOGO_HORIZONTAL,
     LOGO_ISOTYPE,
   ].filter(Boolean)

@@ -9,7 +9,6 @@ import ProfessionalDefaultsSection from '../components/settings/ProfessionalDefa
 import ConfirmModal from '../components/ui/ConfirmModal'
 import { exportBackup, importBackup, validateBackup } from '../services/backupService'
 import { getErrorMessage, logTechnicalError } from '../utils/errorMessages'
-import { readLogoFileAsDataUrl, validateLogoFile } from '../utils/logoFile'
 
 function Settings({
   onBack,
@@ -23,31 +22,10 @@ function Settings({
   const [importBackupData, setImportBackupData] = useState(null)
   const [isImporting, setIsImporting] = useState(false)
   const [isResetModalOpen, setIsResetModalOpen] = useState(false)
-  const [logoError, setLogoError] = useState('')
   const [saveStatus, setSaveStatus] = useState('idle')
 
   const updateField = (field, value) => {
     setFormData((current) => ({ ...current, [field]: value }))
-  }
-
-  const handleLogoChange = async (event) => {
-    const file = event.target.files?.[0]
-    const validationError = validateLogoFile(file)
-    event.target.value = ''
-
-    if (validationError) {
-      setLogoError(validationError)
-      return
-    }
-
-    try {
-      const logoDataUrl = await readLogoFileAsDataUrl(file)
-      updateField('logo', logoDataUrl)
-      setLogoError('')
-    } catch (error) {
-      logTechnicalError(error, 'Error leyendo logo')
-      setLogoError(getErrorMessage(error, 'No se pudo leer el archivo.'))
-    }
   }
 
   const handleSave = async () => {
@@ -72,7 +50,6 @@ function Settings({
       const restoredSettings = await onSettingsSaved(null)
       setFormData(restoredSettings)
       setIsResetModalOpen(false)
-      setLogoError('')
       onShowToast({ message: 'Valores predeterminados restaurados', type: 'success' })
     } catch (error) {
       logTechnicalError(error, 'Error restaurando configuracion')
@@ -159,7 +136,7 @@ function Settings({
               Datos de empresa
             </h2>
             <p className="mt-2 max-w-2xl text-sm text-[#6b7280]">
-              Define los datos corporativos, valores por defecto y logo usados en
+              Define los datos corporativos y valores por defecto usados en
               la aplicacion y en los documentos PDF.
             </p>
           </div>
@@ -178,12 +155,7 @@ function Settings({
       <CompanyDataSection data={formData} onChange={updateField} />
       <DefaultValuesSection data={formData} onChange={updateField} />
       <ProfessionalDefaultsSection data={formData} onChange={updateField} />
-      <LogoSettingsSection
-        data={formData}
-        error={logoError}
-        onChange={updateField}
-        onLogoChange={handleLogoChange}
-      />
+      <LogoSettingsSection />
       <BackupSection
         error={backupError}
         isImporting={isImporting}

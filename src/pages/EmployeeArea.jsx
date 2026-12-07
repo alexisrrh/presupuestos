@@ -84,7 +84,7 @@ function EmployeeArea({ user, onSignOut, onBackToOperations }) {
         <header className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <img className="size-10 rounded-lg border border-[var(--brand-border)] bg-white p-1.5 object-contain" src={LOGO_ISOTYPE} alt="" />
-            <p className="text-sm font-bold tracking-wide">PRITECA <span className="block text-[10px] tracking-wider text-slate-600">GESTIÓN</span></p>
+            <p className="text-sm font-bold tracking-wide">PRITECA</p>
           </div>
           <div className="flex items-center gap-1">
             {onBackToOperations && <button type="button" onClick={onBackToOperations} className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold"><ArrowLeft size={16} aria-hidden="true" />Volver a Inicio</button>}
