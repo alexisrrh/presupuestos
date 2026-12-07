@@ -123,7 +123,7 @@ function EmployeeArea({ user, onSignOut, onBackToOperations }) {
         {activeSection === 'correction' && state && <TimeCorrectionRequestForm workerId={state.worker_id} history={history} initialPreset={correctionPreset} initiallyOpen />}
         {activeSection === 'documents' && state && <Documents membership={{ role: 'employee', organization_id: state.organization_id }} employeeWorkerId={state.worker_id} personal />}
         {activeSection === 'profile' && <section className="space-y-4 rounded-2xl border border-[var(--brand-border)] bg-white p-5">
-          {state && <div><p className="font-bold">{state.first_name} {state.last_name}</p><p className="text-sm text-slate-600">Código {state.employee_code}</p></div>}
+          {state && <div><p className="font-bold">{state.first_name} {state.last_name}</p></div>}
           {state && <form className="space-y-3" onSubmit={changePassword}>
             <label className="block text-sm font-medium">Nueva contraseña<input className="mt-1 min-h-11 w-full rounded-lg border border-[var(--brand-border)] px-3" type="password" minLength={8} value={password} onChange={(event) => setPassword(event.target.value)} /></label>
             <button type="submit" disabled={passwordBusy || password.length < 8} className="min-h-11 rounded-lg bg-[var(--brand-navy)] px-4 text-sm font-semibold text-white disabled:opacity-50">{passwordBusy ? 'Actualizando…' : 'Cambiar contraseña'}</button>

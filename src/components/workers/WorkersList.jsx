@@ -1,4 +1,4 @@
-import { maskWorkerDocument, WORKER_STATUSES } from '../../services/workers/workerDomain.js'
+import { WORKER_STATUSES } from '../../services/workers/workerDomain.js'
 function Actions({ worker, onOpen, onArchive, onEnable, onReset, onLink, busy, supportsArchive }) {
   return <div className="worker-actions">
     <button disabled={busy} onClick={() => onOpen(worker)} aria-label={`Detalle de ${worker.firstName} ${worker.lastName}`}>Detalle</button>
@@ -16,17 +16,16 @@ export default function WorkersList({ workers, onOpen, onArchive, onEnable, onRe
   return <>
     <div className="worker-desktop-table">
       <table className="worker-table"><caption className="worker-sr-only">Fichas de trabajadores de la organización actual</caption>
-        <thead><tr><th scope="col">Código</th><th scope="col">Trabajador</th><th scope="col">Documento</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
+        <thead><tr><th scope="col">Trabajador</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
         <tbody>{workers.map((worker) => <tr key={worker.id}>
-          <td>{worker.employeeCode}</td><th scope="row">{worker.firstName} {worker.lastName}<small>{worker.position || 'Puesto pendiente'}</small></th>
-          <td>{maskWorkerDocument(worker.document)}</td><td><span className="worker-tag">{WORKER_STATUSES[worker.status]}</span></td>
+          <th scope="row">{worker.firstName} {worker.lastName}<small>{worker.position || 'Puesto pendiente'}</small></th>
+          <td><span className="worker-tag">{WORKER_STATUSES[worker.status]}</span></td>
           <td><Actions worker={worker} onOpen={onOpen} onArchive={onArchive} onEnable={onEnable} onReset={onReset} onLink={onLink} busy={busy} supportsArchive={supportsArchive} /></td>
         </tr>)}</tbody>
       </table>
     </div>
     <div className="worker-mobile-cards">{workers.map((worker) => <article className="worker-card" key={worker.id}>
       <h3>{worker.firstName} {worker.lastName}</h3>
-      <p>{worker.employeeCode} · {maskWorkerDocument(worker.document)}</p>
       <p>{worker.position || 'Puesto pendiente'} · <b>{WORKER_STATUSES[worker.status]}</b></p>
       <Actions worker={worker} onOpen={onOpen} onArchive={onArchive} onEnable={onEnable} onReset={onReset} onLink={onLink} busy={busy} supportsArchive={supportsArchive} />
     </article>)}</div>

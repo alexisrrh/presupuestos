@@ -35,7 +35,7 @@ export async function listLaborAlerts({ status = 'all', workerId = null, from = 
   const rows = data || []
   if (!rows.length) return []
   const workerIds = [...new Set(rows.map((row) => row.worker_id))]
-  const { data: workers, error: workersError } = await client.from('workers').select('id, first_name, last_name, employee_code, position').in('id', workerIds)
+  const { data: workers, error: workersError } = await client.from('workers').select('id, first_name, last_name, position').in('id', workerIds)
   if (workersError) throw normalizeError(workersError)
   const workersById = new Map((workers || []).map((worker) => [worker.id, worker]))
   return rows.map((row) => ({ ...row, worker: workersById.get(row.worker_id) || null }))

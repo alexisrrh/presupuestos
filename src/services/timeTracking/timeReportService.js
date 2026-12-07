@@ -25,9 +25,9 @@ function csvCell(value) {
 }
 
 export function reportToCsv(report) {
-  const header = ['Trabajador', 'Código', 'Entrada (Europe/Madrid)', 'Salida (Europe/Madrid)', 'Estado', 'Duración computable', 'Pendiente de cierre']
+  const header = ['Trabajador', 'Entrada (Europe/Madrid)', 'Salida (Europe/Madrid)', 'Estado', 'Duración computable', 'Pendiente de cierre']
   const rows = (report?.rows || []).map((row) => [
-    `${row.first_name || ''} ${row.last_name || ''}`.trim(), row.employee_code,
+    `${row.first_name || ''} ${row.last_name || ''}`.trim(),
     row.clock_in_at, row.clock_out_at || '', row.status,
     formatDuration(row.duration_seconds), row.pending_open ? 'Sí' : 'No',
   ])

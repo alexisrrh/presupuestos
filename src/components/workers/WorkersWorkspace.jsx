@@ -11,7 +11,7 @@ function ActionDialog({ action, busy, error, mode, onCancel, onConfirm }) {
   const [reasonError, setReasonError] = useState('')
   const restoring = action.worker.status === 'archived'
   return <WorkerDialog title={restoring ? 'Recuperar ficha' : 'Archivar ficha'} busy={busy} onCancel={onCancel}>
-    <p>{action.worker.firstName} {action.worker.lastName} · {action.worker.employeeCode}</p>
+    <p>{action.worker.firstName} {action.worker.lastName}</p>
     <p>{restoring ? 'Se conservará el historial y se recuperará el estado anterior.' : 'La ficha dejará de aparecer entre las activas. No se borrará su historial.'}</p>
     <p className="worker-muted">{mode === 'demo'
       ? 'Esta acción de demo no crea, revoca ni modifica cuentas reales.'
@@ -40,7 +40,7 @@ function AccessDialog({ worker, busy, error, onCancel, onConfirm }) {
   const [password, setPassword] = useState('')
   const [reason, setReason] = useState('Habilitación de acceso de fichaje')
   return <WorkerDialog title="Habilitar acceso de fichaje" busy={busy} onCancel={onCancel}>
-    <p>{worker.firstName} {worker.lastName} · {worker.employeeCode}</p>
+    <p>{worker.firstName} {worker.lastName}</p>
     <p className="worker-muted">Se creará una cuenta de acceso vinculada a esta ficha. La contraseña no se guarda ni se muestra en el historial.</p>
     <form noValidate onSubmit={(event) => { event.preventDefault(); if (password.length < 8) return; onConfirm(password, reason) }}>
       <label htmlFor="worker-access-password">Contraseña temporal
@@ -70,7 +70,7 @@ function LinkIdentityDialog({ worker, busy, error, onCancel, onConfirm }) {
     catch (failure) { setTargetRole(''); setTargetError(failure.message || 'No se pudo comprobar la cuenta de destino.') }
   }
   return <WorkerDialog title="Corregir cuenta vinculada" busy={busy} onCancel={onCancel}>
-    <p><strong>{worker.firstName} {worker.lastName}</strong> · {worker.employeeCode}</p>
+    <p><strong>{worker.firstName} {worker.lastName}</strong></p>
     <dl className="worker-identity-summary"><div><dt>Cuenta actual</dt><dd>{worker.userId || 'Sin cuenta vinculada'}</dd></div><div><dt>Revisión</dt><dd>{worker.revision}</dd></div></dl>
     <form noValidate onSubmit={(event) => { event.preventDefault(); if (targetRole && reason.trim().length >= 3) onConfirm(targetUserId.trim(), reason.trim()) }}>
       <label htmlFor="worker-target-user-id">Cuenta de destino (UUID)
