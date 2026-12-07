@@ -1,9 +1,9 @@
 import { ChevronDown, Home, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
-import { COMPANY_NAME, COMPANY_TAGLINE, LOGO_HORIZONTAL } from '../../config/branding'
+import { COMPANY_NAME, COMPANY_TAGLINE, LOGO_HORIZONTAL, LOGO_ISOTYPE } from '../../config/branding'
 import { moduleNavigation, getModuleForPage } from '../../config/moduleNavigation'
 
 function Sidebar({ activePage, companyName = COMPANY_NAME, isOpen, logoSrc, onNavigate, membership, isCollapsed, onToggleCollapsed }) {
-  const currentLogo = logoSrc || LOGO_HORIZONTAL
+  const currentLogo = isCollapsed ? LOGO_ISOTYPE : logoSrc || LOGO_HORIZONTAL
   const canManageBusiness = ['owner', 'admin'].includes(membership?.role)
   const visibleModules = moduleNavigation.filter((module) => !module.adminOnly || canManageBusiness)
   const activeModule = getModuleForPage(activePage)

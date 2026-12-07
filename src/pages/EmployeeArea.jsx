@@ -1,6 +1,6 @@
 import { ArrowLeft, Clock3, FileText, History, RefreshCw, UserRound } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { LOGO_ISOTYPE } from '../config/branding'
+import { LOGO_HORIZONTAL } from '../config/branding'
 import useTimeTracking from '../hooks/useTimeTracking'
 import { createWorkerAccessService } from '../services/workers/workerAccessService'
 import ClockCard from '../components/timeTracking/ClockCard'
@@ -83,8 +83,7 @@ function EmployeeArea({ user, onSignOut, onBackToOperations }) {
       <div className="mx-auto max-w-lg space-y-5">
         <header className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <img className="size-10 rounded-lg border border-[var(--brand-border)] bg-white p-1.5 object-contain" src={LOGO_ISOTYPE} alt="" />
-            <p className="text-sm font-bold tracking-wide">PRITECA</p>
+            <img className="h-10 w-32 object-contain object-left" src={LOGO_HORIZONTAL} alt="PRITECA" />
           </div>
           <div className="flex items-center gap-1">
             {onBackToOperations && <button type="button" onClick={onBackToOperations} className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold"><ArrowLeft size={16} aria-hidden="true" />Volver a Inicio</button>}

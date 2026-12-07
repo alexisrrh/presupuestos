@@ -28,10 +28,10 @@ describe('branding', () => {
   })
 
   it('importa logos validos del proyecto', () => {
-    expect(LOGO_HORIZONTAL).toContain('priteca-logo-horizontal')
-    expect(LOGO_ISOTYPE).toContain('priteca-isotipo')
+    expect(LOGO_HORIZONTAL).toContain('priteca-logo-oficial')
+    expect(LOGO_ISOTYPE).toContain('priteca-oficial-512')
     expect(assetExists(LOGO_HORIZONTAL)).toBe(true)
-    expect(assetExists(LOGO_ISOTYPE)).toBe(true)
+    expect(existsSync(new URL(`../../public${LOGO_ISOTYPE}`, import.meta.url))).toBe(true)
   })
 
   it('usa el logo horizontal como logo de empresa predeterminado', () => {
@@ -48,7 +48,7 @@ describe('branding', () => {
     const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8')
     const manifest = JSON.parse(readFileSync(new URL('../../public/manifest.webmanifest', import.meta.url), 'utf8'))
     expect(html).toContain('<title>PRITECA</title>')
-    expect(html).toContain('href="/favicon.png"')
+    expect(html).toContain('href="/brand/priteca-oficial-32.png"')
     expect(manifest.name).toBe('PRITECA')
     expect(manifest.short_name).toBe('PRITECA')
   })

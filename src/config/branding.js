@@ -1,5 +1,4 @@
-import logoHorizontal from '../assets/branding/priteca-logo-horizontal.jpeg'
-import logoIsotype from '../assets/branding/priteca-isotipo-transparent.png'
+import logoHorizontal from '../assets/branding/priteca-logo-oficial.png'
 
 export const APP_NAME = 'PRITECA'
 export const COMPANY_NAME = 'PRITECA'
@@ -17,7 +16,7 @@ export const BRAND_COLORS = {
 }
 
 export const LOGO_HORIZONTAL = logoHorizontal
-export const LOGO_ISOTYPE = logoIsotype
+export const LOGO_ISOTYPE = '/brand/priteca-oficial-512.png'
 
 export function getDefaultCompanyLogo() {
   return LOGO_HORIZONTAL
